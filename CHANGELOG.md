@@ -11,7 +11,9 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
-- No changes yet.
+- Ensured the prominent blue focus ring also appears when an observer or other
+  node is selected from Network View, overriding the observer marker's legacy
+  suppression of its secondary ring.
 
 ## 0.3.55 — 2026-12-11
 
