@@ -16,7 +16,8 @@ const sections: Array<{ id: HelpSection; label: string }> = [
 
 const faqs = [
   ["Replay a timeline minute", "Select any timeline bin and replay starts immediately. The timeline play button pauses and resumes that replay. Click the top REPLAY indicator or press NOW to clear it and return to current activity."],
-  ["Find a node", "Type its name, short name, or !node ID in Network View. Select the result to open its evidence. If it has a valid retained position, the map moves to it."],
+  ["Find or link to a node", "Type its name, short name, or !node ID in Network View. Select the result to open its evidence. A direct URL can use ?nodeID=!4478d329. If it has a valid retained position, the map moves to it."],
+  ["Isolate a focused node", "Open Map Layers and enable Show Focused Only. Other map markers and clusters are hidden while the focused node remains highlighted with a blue ring. The network list is unchanged."],
   ["See what one node has been doing", "Select the node on the map or in Network View. Its panel shows identity, position age, recently heard-by evidence, and recent packets."],
   ["Understand a cluster number", "The number is how many positioned nodes are grouped there. Click the cluster to zoom and split it into smaller clusters or individual dots."],
   ["Return to the LZMesh region", "Press the crosshair button. It frames Joplin, Springfield, and Fayetteville. ATLAS will not force you back after you manually move the map."],

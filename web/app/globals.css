@@ -72,6 +72,10 @@ button { color:inherit; }
 
 .mesh-marker.recent-activity .marker-core { box-shadow:0 0 11px 1px var(--marker-color); }
 .mesh-marker.packet-active .marker-core { box-shadow:0 0 22px 3px var(--marker-color); }
+.mesh-marker.focused-node:after { content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #54e4fb;border-radius:50%;box-shadow:0 0 11px rgba(84,228,251,.8),inset 0 0 7px rgba(84,228,251,.35);pointer-events:none;animation:focused-node-ring 1.8s ease-in-out infinite; }
+.mesh-marker.focused-node .marker-label { opacity:1;color:#dffaff; }
+.legend-focus-ring { width:15px;height:15px;border:2px solid #54e4fb;border-radius:50%;background:rgba(84,228,251,.08);box-shadow:0 0 7px rgba(84,228,251,.75); }
+@keyframes focused-node-ring { 0%,100% { transform:translate(-50%,-50%) scale(.92);opacity:.72; } 50% { transform:translate(-50%,-50%) scale(1.08);opacity:1; } }
 .position-age { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:8px 10px;border:1px solid rgba(69,224,111,.2);background:rgba(69,224,111,.04);font:700 calc(8px * var(--ui-scale)) ui-monospace,monospace;color:#647d84; }
 .position-age>span { min-width:0;display:grid;gap:4px; }
 .position-age b { font:inherit; }

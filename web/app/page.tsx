@@ -354,6 +354,7 @@ function LegendContents() {
       <span><i className="legend-swatch green" /><b>Local transmission</b><small>Green · originated or queued by a connected observer radio.</small></span>
       <span><i className="legend-swatch unknown" /><b>Unknown</b><small>Gray · retained evidence without enough information for stronger provenance.</small></span>
       <span><i className="legend-cluster rf" /><b>Cluster</b><small>Orange normally; yellow when Remote Gateway RF is the dominant provenance.</small></span>
+      <span><i className="legend-focus-ring" /><b>Focused node</b><small>Blue ring · the node currently open in Node Evidence. “Show Focused Only” hides other map nodes without changing the network list.</small></span>
     </div>
     <h3>PACKET PATHS AND ENDPOINTS</h3>
     <div className="help-legend">
@@ -394,6 +395,7 @@ export default function Home() {
   const layersPanel = useRef<HTMLDetailsElement>(null);
   const provenancePanel = useRef<HTMLDetailsElement>(null);
   const locationWarningTimer = useRef<number | undefined>(undefined);
+  const deepLinkHandled = useRef(false);
   const replayPausedAt = useRef<number | null>(null);
   const summaryRefreshAt = useRef(0);
   const healthRefreshAt = useRef(0);
@@ -429,6 +431,7 @@ export default function Home() {
   const [showRemoteRf, setShowRemoteRf] = useState(true);
   const [showMqtt, setShowMqtt] = useState(true);
   const [showNodes, setShowNodes] = useState(true);
+  const [showFocusedOnly, setShowFocusedOnly] = useState(false);
   const [showCoverage, setShowCoverage] = useState(false);
   const [showLinks, setShowLinks] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(false);
@@ -499,6 +502,12 @@ export default function Home() {
     : demoNodes;
   displayedNodesRef.current = displayedNodes;
   nodeSummariesRef.current = nodeSummaries;
+  const focusedNodeId = selectedNode
+    ? `!${(selectedNode.node_num >>> 0).toString(16).padStart(8, "0")}`
+    : null;
+  const mapNodes = showFocusedOnly && focusedNodeId
+    ? displayedNodes.filter((node) => node.id === focusedNodeId)
+    : displayedNodes;
 
   const filteredNodeSummaries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -931,7 +940,7 @@ export default function Home() {
     for (const layer of ["terrain-prediction-fill"]) {
       if (map.current.getLayer(layer)) map.current.setLayoutProperty(layer, "visibility", visibility(showPrediction));
     }
-    for (const layer of ["node-clusters", "node-cluster-count", "node-points-activity-glow", "node-points-wide", "node-points-hit"]) {
+    for (const layer of ["node-clusters", "node-cluster-count", "node-points-activity-glow", "node-focus-glow", "node-focus-ring", "node-points-wide", "node-points-hit"]) {
       if (map.current.getLayer(layer)) map.current.setLayoutProperty(layer, "visibility", visibility(showNodes));
     }
     for (const layer of ["recent-rf-links-glow", "recent-rf-links", "recent-rf-links-confirmed", "recent-rf-links-trace", "recent-rf-links-trace-partial", "rf-particles-glow", "rf-particles"]) {
@@ -1047,6 +1056,27 @@ export default function Home() {
           "circle-color": ["get", "color"],
           "circle-opacity": ["match", ["get", "activity"], "active", 0.28, 0.12],
           "circle-blur": 0.75,
+        },
+      });
+      instance.addLayer({
+        id: "node-focus-glow", type: "circle", source: "atlas-nodes", maxzoom: 10.5,
+        filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "focused"], true]],
+        paint: {
+          "circle-radius": 13,
+          "circle-color": "rgba(84,228,251,.18)",
+          "circle-blur": 0.55,
+          "circle-opacity": 0.9,
+        },
+      });
+      instance.addLayer({
+        id: "node-focus-ring", type: "circle", source: "atlas-nodes", maxzoom: 10.5,
+        filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "focused"], true]],
+        paint: {
+          "circle-radius": 8,
+          "circle-color": "rgba(0,0,0,0)",
+          "circle-stroke-color": "#54e4fb",
+          "circle-stroke-width": 1.8,
+          "circle-opacity": 1,
         },
       });
       instance.addLayer({
@@ -1245,7 +1275,7 @@ export default function Home() {
     }
     source?.setData({
       type: "FeatureCollection",
-      features: displayedNodes
+      features: mapNodes
         .filter((node) => node.provenance !== "RF OBSERVED" || showRf)
         .filter((node) => node.provenance !== "REMOTE GATEWAY RF" || showRemoteRf)
         .filter((node) => node.provenance !== "MQTT NETWORK" || showMqtt)
@@ -1254,12 +1284,12 @@ export default function Home() {
         const activityLevel = activityAge <= 15_000 ? "active" : activityAge <= 15 * 60_000 ? "recent" : "idle";
         return {
           type: "Feature" as const,
-          properties: { id: node.id, label: node.label, color: node.color, activity: activityLevel, provenance: node.provenance },
+          properties: { id: node.id, label: node.label, color: node.color, activity: activityLevel, provenance: node.provenance, focused: node.id === focusedNodeId },
           geometry: { type: "Point" as const, coordinates: [node.lng, node.lat] },
         };
       }),
     });
-  }, [activity, displayedNodes, mapReady, showMqtt, showRemoteRf, showRf]);
+  }, [activity, focusedNodeId, mapNodes, mapReady, showMqtt, showRemoteRf, showRf]);
 
   useEffect(() => {
     const instance = map.current;
@@ -1268,7 +1298,7 @@ export default function Home() {
     markers.current = [];
     if (!showNodes) return;
     const normalizedQuery = searchQuery.trim().toLowerCase();
-    displayedNodes
+    mapNodes
       .filter((node) => node.provenance !== "MQTT NETWORK" || showMqtt)
       .filter((node) => node.provenance !== "REMOTE GATEWAY RF" || showRemoteRf)
       .filter((node) => node.provenance !== "RF OBSERVED" || showRf)
@@ -1290,9 +1320,10 @@ export default function Home() {
             `!${(nodeNum >>> 0).toString(16).padStart(8, "0")}` === node.id),
         );
         const isActiveObserver = observerNodes.some((observer) => observer.id === node.id) && activeEvents.length > 0;
-        if (mapZoom < 10 && !isEndpoint) return;
-        el.className = `mesh-marker ${observerNodes.some((observer) => observer.id === node.id) ? "observer-marker" : ""} ${isRecentlyActive ? "recent-activity" : ""} ${isEndpoint ? "packet-active" : ""}`;
-        el.style.zIndex = isEndpoint ? "1000" : isActiveObserver ? "100" : "1";
+        const isFocused = node.id === focusedNodeId;
+        if (mapZoom < 10 && !isEndpoint && !isFocused) return;
+        el.className = `mesh-marker ${observerNodes.some((observer) => observer.id === node.id) ? "observer-marker" : ""} ${isRecentlyActive ? "recent-activity" : ""} ${isEndpoint ? "packet-active" : ""} ${isFocused ? "focused-node" : ""}`;
+        el.style.zIndex = isEndpoint ? "1000" : isFocused ? "900" : isActiveObserver ? "100" : "1";
         el.style.setProperty("--marker-color", node.color);
         el.setAttribute("aria-label", `${node.label}, ${node.role}`);
         const core = document.createElement("span");
@@ -1313,7 +1344,7 @@ export default function Home() {
         };
         markers.current.push(new Marker({ element: el, anchor: "center" }).setLngLat([node.lng, node.lat]).addTo(instance));
       });
-  }, [activity, apiHealthy, displayedNodes, mapReady, mapZoom, nodeSummaries, observerNodes, searchQuery, showMqtt, showNodes, showRemoteRf, showRf]);
+  }, [activity, apiHealthy, focusedNodeId, mapNodes, mapReady, mapZoom, nodeSummaries, observerNodes, searchQuery, showMqtt, showNodes, showRemoteRf, showRf]);
 
   useEffect(() => {
     if (!observerNodes.length) {
@@ -1580,6 +1611,58 @@ export default function Home() {
     focusPosition(mapNode?.lng ?? summary.longitude, mapNode?.lat ?? summary.latitude);
   };
 
+  useEffect(() => {
+    if (!mapReady || deepLinkHandled.current) return;
+    const parameters = new URLSearchParams(window.location.search);
+    const requested = parameters.get("nodeID") ?? parameters.get("nodeId");
+    if (!requested) {
+      deepLinkHandled.current = true;
+      return;
+    }
+    deepLinkHandled.current = true;
+    const normalized = requested.trim().toLowerCase();
+    if (!/^![0-9a-f]{8}$/.test(normalized)) {
+      window.setTimeout(() => showLocationWarning("INVALID NODE ID · USE ! FOLLOWED BY 8 HEX DIGITS"), 0);
+      return;
+    }
+    const nodeNum = Number.parseInt(normalized.slice(1), 16) >>> 0;
+    const base = (process.env.NEXT_PUBLIC_ATLAS_API_URL || window.location.origin).replace(/\/$/, "");
+    fetch(`${base}/api/v1/nodes/${nodeNum}`)
+      .then((response) => {
+        if (response.status === 404) throw new Error("missing");
+        if (!response.ok) throw new Error("unavailable");
+        return response.json() as Promise<NodeSummary>;
+      })
+      .then((summary) => {
+        const mapNode = displayedNodesRef.current.find((node) => node.id === normalized)
+          ?? summaryToMeshNode(summary);
+        setSelectedNode(summary);
+        setSelected(mapNode);
+        setSelectedActivity(null);
+        setDetailOpen(true);
+        if (!mapNode || summary.latitude === null || summary.longitude === null) {
+          showLocationWarning("LOCATION NOT SET · NODE EVIDENCE OPENED");
+          return;
+        }
+        window.requestAnimationFrame(() => {
+          const instance = map.current;
+          if (!instance) return;
+          instance.resize();
+          instance.flyTo({
+            center: [mapNode.lng, mapNode.lat],
+            zoom: Math.max(instance.getZoom(), 13),
+            duration: 700,
+            essential: true,
+          });
+        });
+      })
+      .catch((error: unknown) => {
+        showLocationWarning(error instanceof Error && error.message === "missing"
+          ? "NODE NOT FOUND · NO ATLAS EVIDENCE AVAILABLE"
+          : "NODE EVIDENCE TEMPORARILY UNAVAILABLE");
+      });
+  }, [mapReady]);
+
   const flyHome = () => {
     map.current?.fitBounds(LZ_REGION_BOUNDS, { padding: 55, duration: 900, maxZoom: 9.2 });
   };
@@ -1719,6 +1802,7 @@ export default function Home() {
           <details ref={layersPanel} className="network-controls" data-tour="layers">
             <summary>MAP LAYERS <Layers3 size={12} /></summary>
             <button className="layer-row" onClick={() => setShowNodes(!showNodes)}><span>Nodes</span><span className={`mini-toggle ${showNodes ? "on" : ""}`}><i /></span></button>
+            <button className="layer-row" onClick={() => setShowFocusedOnly(!showFocusedOnly)} title="Hide other map nodes while a node is selected"><span>Show Focused Only</span><span className={`mini-toggle ${showFocusedOnly ? "on" : ""}`}><i /></span></button>
             <button className="layer-row" onClick={() => setShowPrediction(!showPrediction)} title={predictionName ?? "Nightly cached terrain model"}><span>Predicted RF Coverage</span><span className={`mini-toggle ${showPrediction ? "on" : ""}`}><i /></span></button>
             <button className="layer-row" onClick={() => setShowCoverage(!showCoverage)}><span>RF Reachability Heatmap</span><span className={`mini-toggle ${showCoverage ? "on" : ""}`}><i /></span></button>
             <button className="layer-row" onClick={() => setShowHeatmap(!showHeatmap)}><span>Activity Heatmap</span><span className={`mini-toggle ${showHeatmap ? "on" : ""}`}><i /></span></button>

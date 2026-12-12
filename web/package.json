@@ -1,6 +1,6 @@
 {
   "name": "site-creator-vinext-starter",
-  "version": "0.3.48",
+  "version": "0.3.55",
   "private": true,
   "engines": {
     "node": ">=22.13.0"

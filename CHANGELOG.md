@@ -13,6 +13,20 @@ and rollback archives stay on the server and are not committed.
 
 - No changes yet.
 
+## 0.3.55 — 2026-12-11
+
+### Node focus and deep links
+
+- Added node deep links using `?nodeID=!4478d329`; ATLAS loads the node directly,
+  opens Node Evidence, and moves the map to its retained position without waiting
+  for the complete network list.
+- Added brief, nonblocking messages for invalid node IDs, missing node evidence,
+  unavailable evidence, and nodes without retained positions.
+- Added an off-by-default **Show Focused Only** map layer that hides unrelated map
+  nodes and clusters while preserving the complete Network View list.
+- Added a persistent blue focus ring and elevated rendering priority for the
+  selected node at every zoom level, plus corresponding Help and legend guidance.
+
 ## 0.3.54 — 2026-11-26
 
 ### Performance and reliability
