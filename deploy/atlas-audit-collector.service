@@ -1,0 +1,22 @@
+[Unit]
+Description=ATLAS MUX outbound audit collector
+After=network-online.target atlas-api.service meshtastic-tcp-mux.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=codex
+Group=codex
+WorkingDirectory=/opt/atlas
+EnvironmentFile=/etc/atlas/ingest.env
+ExecStartPre=/bin/sh -c 'until /usr/bin/curl -fsS http://127.0.0.1:18081/api/v1/health >/dev/null; do /usr/bin/sleep 1; done'
+ExecStart=/opt/atlas/.venv/bin/atlas-audit-collector --host 127.0.0.1 --port 4406 --observer-id HVG2 --observer-node !a0352614 --output /opt/atlas/data/hvg2.audit.ndjson --api-url http://127.0.0.1:18081/api/v1/events
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/atlas/data
+
+[Install]
+WantedBy=multi-user.target

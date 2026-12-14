@@ -1,0 +1,23 @@
+[Unit]
+Description=ATLAS LZG2 collector through dedicated mux
+After=network-online.target atlas-api.service meshtastic-tcp-mux-lzg2.service
+Wants=network-online.target
+Requires=meshtastic-tcp-mux-lzg2.service
+
+[Service]
+Type=simple
+User=codex
+Group=codex
+WorkingDirectory=/opt/atlas
+EnvironmentFile=/etc/atlas/ingest.env
+ExecStartPre=/bin/sh -c 'until /usr/bin/curl -fsS http://127.0.0.1:18081/api/v1/health >/dev/null; do /usr/bin/sleep 1; done'
+ExecStart=/opt/atlas/.venv/bin/atlas-collector --host 127.0.0.1 --port 4407 --observer-id LZG2 --local-node !a2e9f268 --output /opt/atlas/data/lzg2-direct.live.ndjson --output-max-bytes 104857600 --output-backups 3 --api-url http://127.0.0.1:18081/api/v1/events --spool /opt/atlas/data/lzg2-direct.delivery.db --spool-max-events 50000 --spool-max-bytes 268435456 --heartbeat-seconds 60
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/atlas/data
+
+[Install]
+WantedBy=multi-user.target
