@@ -11,6 +11,9 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+- Fixed a React hydration mismatch by keeping the server-rendered fallback
+  timeline deterministic and applying browser-local live timestamps only after
+  hydration.
 - Expanded the public site metadata with a descriptive Meshtastic title and
   regional summary, relevant Joplin, Springfield, Branson, and LZMesh search
   terms, a canonical URL, crawler guidance, and Open Graph/Twitter link-preview

@@ -452,6 +452,7 @@ export default function Home() {
   const [initialLoading, setInitialLoading] = useState(true);
   const [nodeListLoading, setNodeListLoading] = useState(true);
   const [qualityViewLoading, setQualityViewLoading] = useState(false);
+  const [hydratedAt, setHydratedAt] = useState<number | null>(null);
   const [locationWarning, setLocationWarning] = useState<string | null>(null);
   const showLocationWarning = (message = "LOCATION SET INCORRECTLY · NODE REPORTED 0,0") => {
     setLocationWarning(message);
@@ -459,6 +460,7 @@ export default function Home() {
     locationWarningTimer.current = window.setTimeout(() => setLocationWarning(null), 3_500);
   };
   useEffect(() => {
+    setHydratedAt(Date.now());
     const stored = Number(window.localStorage.getItem("atlas-ui-scale"));
     if (Number.isFinite(stored) && stored >= 0.9 && stored <= 1.4) setUiScale(stored);
   }, []);
@@ -528,7 +530,10 @@ export default function Home() {
       const format = (timestamp: string) => new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       return { bins, peak, start: new Date(timelineData.start).getTime(), end: new Date(timelineData.end).getTime(), startLabel: format(timelineData.start), endLabel: format(timelineData.end) };
     }
-    const end = Date.now();
+    // SSR and the browser can have different clocks and time zones. Keep the
+    // first render deterministic, then create the local fallback window after
+    // hydration. Live API timeline data replaces this fallback once loaded.
+    const end = hydratedAt ?? 0;
     const start = end - 15 * 60_000;
     const bins = Array.from({ length: 15 }, (_, index) => ({ rf: 0, mqtt: 0, other: 0, start: start + index * 60_000 }));
     for (const item of activity) {
@@ -540,9 +545,11 @@ export default function Home() {
       else bins[bin].other += 1;
     }
     const peak = Math.max(1, ...bins.map((bin) => bin.rf + bin.mqtt + bin.other));
-    const format = (timestamp: number) => new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const format = (timestamp: number) => hydratedAt === null
+      ? "--:--"
+      : new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     return { bins, peak, start, end, startLabel: format(start), endLabel: format(end) };
-  }, [activity, timelineData]);
+  }, [activity, hydratedAt, timelineData]);
 
   const selectedTimelineEvents = useMemo(() => {
     if (selectedTimelineBin === null) return activity;
