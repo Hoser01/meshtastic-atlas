@@ -11,6 +11,10 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+- Expanded the public site metadata with a descriptive Meshtastic title and
+  regional summary, relevant Joplin, Springfield, Branson, and LZMesh search
+  terms, a canonical URL, crawler guidance, and Open Graph/Twitter link-preview
+  information.
 - Ensured the prominent blue focus ring also appears when an observer or other
   node is selected from Network View, overriding the observer marker's legacy
   suppression of its secondary ring.
