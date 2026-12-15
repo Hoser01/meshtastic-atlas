@@ -18,7 +18,7 @@ from typing import IO, Any, Protocol
 from google.protobuf.message import DecodeError
 
 from . import __version__
-from .decode import ProtobufDecoder
+from .decode import ProtobufDecoder, extract_private_message
 from .framing import Frame, FrameDecoder, stream_subscription_frame
 
 LOG = logging.getLogger("atlas_muxdiag")
@@ -44,6 +44,7 @@ class CaptureConfig:
     max_payload: int = 512
     include_payload_base64: bool = False
     local_node_num: int | None = None
+    message_channels: dict[int, str] | None = None
 
 
 class EventSink(Protocol):
@@ -103,11 +104,13 @@ class CaptureRunner:
         config: CaptureConfig,
         writer: EventSink,
         event_callback: Callable[[dict[str, Any]], None] | None = None,
+        private_message_callback: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self.config = config
         self.writer = writer
         self.decoder = ProtobufDecoder(config.local_node_num)
         self.event_callback = event_callback
+        self.private_message_callback = private_message_callback
         self.started_monotonic = time.monotonic()
         self.frames = 0
         self.connection_epoch = 0
@@ -198,6 +201,10 @@ class CaptureRunner:
             event["payload_base64"] = base64.b64encode(frame.payload).decode("ascii")
         try:
             event.update(self.decoder.decode(frame.payload))
+            if self.private_message_callback is not None:
+                private = extract_private_message(frame.payload, self.config.message_channels or {})
+                if private and not private["via_mqtt"] and private["from_node"] != self.config.local_node_num and (private["rx_rssi"] is not None or private["rx_snr"] is not None):
+                    self.private_message_callback({**private, "observed_at": event["captured_at"], "observer_id": self.config.observer_id, "observer_node_num": self.config.local_node_num})
             summary = event.get("packet_summary")
             if summary:
                 LOG.info(

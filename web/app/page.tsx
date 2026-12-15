@@ -807,7 +807,10 @@ export default function Home() {
       evidence.textContent = `${opportunity.observer_count} observers · ${opportunity.node_count} nodes · ${opportunity.nearest_predicted_coverage_km} km from predicted coverage${opportunity.elevation_m == null ? "" : ` · ${Math.round(opportunity.elevation_m)} m elevation`}`;
       const caution = document.createElement("small");
       caution.textContent = "Approximate study area—field survey and site permission required.";
-      content.append(heading, explanation, evidence, caution);
+      content.appendChild(heading);
+      content.appendChild(explanation);
+      content.appendChild(evidence);
+      content.appendChild(caution);
       const marker = new Marker({ element, anchor: "center" })
         .setLngLat([opportunity.longitude, opportunity.latitude])
         .setPopup(new Popup({ offset: 16, closeButton: false, className: "coverage-opportunity-map-popup" }).setDOMContent(content))

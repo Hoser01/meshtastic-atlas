@@ -1,0 +1,14 @@
+[Unit]
+Description=ATLAS public message retention purge
+After=atlas-api.service
+
+[Service]
+Type=oneshot
+User=codex
+Group=codex
+WorkingDirectory=/opt/atlas/server
+ExecStart=/opt/atlas/.venv/bin/atlas-server-maintenance --database /opt/atlas/server/data/atlas.db --purge-messages --message-retention-days 30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/atlas/server/data

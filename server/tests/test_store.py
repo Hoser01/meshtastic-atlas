@@ -131,6 +131,41 @@ def test_telemetry_history_and_latest_are_retained(tmp_path) -> None:
         store.close()
 
 
+def test_telemetry_rollup_is_idempotent_and_preserves_latest_metric_state(tmp_path) -> None:
+    store = AtlasStore(tmp_path / "atlas.db")
+    try:
+        for index, (at, battery) in enumerate(
+            (("2026-09-18T13:01:00Z", 80), ("2026-09-18T13:08:00Z", 82))
+        ):
+            event = observation(f"{index + 3}" * 32, "A", at, -80)
+            event.update(
+                packet_id=50 + index,
+                portnum="TELEMETRY_APP",
+                telemetry={
+                    "time": 1_789_000_000 + index,
+                    "variant": "device_metrics",
+                    "metrics": {"battery_level": battery, "voltage": 4.0 + index / 100},
+                },
+            )
+            assert store.ingest(event)
+
+        window = ("2026-09-18T13:00:00Z", "2026-09-18T13:15:00Z")
+        first = store.rollup_telemetry(*window)
+        second = store.rollup_telemetry(*window)
+        assert first == second
+        rollup = store.connection.execute(
+            "SELECT sample_count, value_min, value_max, last_value FROM telemetry_rollups "
+            "WHERE node_num=100 AND metric='battery_level'"
+        ).fetchone()
+        assert tuple(rollup) == (2, 80.0, 82.0, 82.0)
+        latest = store.connection.execute(
+            "SELECT value FROM telemetry_latest WHERE node_num=100 AND metric='voltage'"
+        ).fetchone()
+        assert latest[0] == 4.01
+    finally:
+        store.close()
+
+
 def test_stale_mqtt_payload_is_archived_but_not_presented_as_live_state(tmp_path) -> None:
     store = AtlasStore(tmp_path / "atlas.db")
     stale = {

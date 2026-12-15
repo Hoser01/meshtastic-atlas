@@ -9,6 +9,22 @@ channel keys, private addresses, packet payloads, or other secrets.
 The repository version is authoritative. Deployment-specific incident evidence
 and rollback archives stay on the server and are not committed.
 
+## 0.3.56 — 2026-12-15
+
+### Public message board and telemetry
+
+- Added public `/messages` and `/telemetry` pages with server-side APIs for
+  approved-channel message projection, reception evidence, telemetry latest
+  values, and bounded time-series rollups.
+- Added opt-in RF and MQTT private-message extraction for the approved
+  `Default`, `LZMesh`, and `LZRF` channels without placing message bodies in the
+  general safe event archive.
+- Added a one-shot `deploy/enable-public-messages.sh` installer that creates a
+  collector systemd drop-in with a separate private spool.
+- Added 30-day message retention maintenance and its daily systemd timer.
+- Restored the missing local Sites Vite plugin and made generated Wrangler
+  configuration compatible with current Wrangler releases.
+
 ## Unreleased
 
 - Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase

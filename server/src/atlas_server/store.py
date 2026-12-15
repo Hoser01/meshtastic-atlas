@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import logging
 import os
 import sqlite3
@@ -133,6 +134,67 @@ CREATE INDEX IF NOT EXISTS telemetry_node_time_idx
 ON telemetry(node_num, observed_at DESC);
 CREATE INDEX IF NOT EXISTS telemetry_time_idx
 ON telemetry(observed_at DESC);
+
+-- Durable telemetry history is additive.  The maintenance command can populate
+-- these buckets after measuring the deployed database; live ingestion never
+-- depends on them.
+CREATE TABLE IF NOT EXISTS telemetry_rollups (
+    node_num INTEGER NOT NULL,
+    observer_id TEXT NOT NULL,
+    variant TEXT NOT NULL,
+    metric TEXT NOT NULL,
+    unit TEXT NOT NULL DEFAULT '',
+    bucket_start TEXT NOT NULL,
+    resolution_seconds INTEGER NOT NULL,
+    sample_count INTEGER NOT NULL,
+    value_sum REAL NOT NULL,
+    value_min REAL NOT NULL,
+    value_max REAL NOT NULL,
+    last_value REAL NOT NULL,
+    last_observed_at TEXT NOT NULL,
+    PRIMARY KEY (node_num, observer_id, variant, metric, bucket_start, resolution_seconds)
+);
+CREATE INDEX IF NOT EXISTS telemetry_rollups_lookup_idx
+ON telemetry_rollups(node_num, observer_id, metric, bucket_start);
+
+CREATE TABLE IF NOT EXISTS telemetry_latest (
+    node_num INTEGER NOT NULL,
+    observer_id TEXT NOT NULL,
+    variant TEXT NOT NULL,
+    metric TEXT NOT NULL,
+    value REAL NOT NULL,
+    observed_at TEXT NOT NULL,
+    source TEXT NOT NULL,
+    unit TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (node_num, observer_id, variant, metric)
+);
+
+CREATE TABLE IF NOT EXISTS channel_messages (
+    message_id TEXT PRIMARY KEY,
+    channel_name TEXT NOT NULL,
+    channel_index INTEGER,
+    packet_id INTEGER NOT NULL,
+    from_node INTEGER NOT NULL,
+    to_node INTEGER NOT NULL,
+    message_text TEXT NOT NULL,
+    first_seen TEXT NOT NULL,
+    last_seen TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS channel_messages_time_idx
+ON channel_messages(channel_name, last_seen DESC, message_id);
+CREATE TABLE IF NOT EXISTS channel_message_receptions (
+    event_id TEXT PRIMARY KEY,
+    message_id TEXT NOT NULL REFERENCES channel_messages(message_id),
+    observer_id TEXT NOT NULL,
+    observer_node_num INTEGER NOT NULL,
+    observed_at TEXT NOT NULL,
+    source TEXT NOT NULL,
+    rx_rssi INTEGER,
+    rx_snr REAL
+);
+CREATE INDEX IF NOT EXISTS channel_message_receptions_message_idx
+ON channel_message_receptions(message_id, observed_at);
 
 CREATE TABLE IF NOT EXISTS node_metadata (
     node_num INTEGER PRIMARY KEY,
@@ -551,6 +613,10 @@ class AtlasStore:
         with self.lock:
             validate_event(event)
             self._mark_historical_mqtt_replay(event)
+            if event.get("event") == "private_message":
+                accepted = self._ingest_private_message(event)
+                self.connection.commit()
+                return accepted
             packet_id = event.get("packet_id")
             from_node = event.get("from_node")
             to_node = event.get("to_node")
@@ -631,6 +697,131 @@ class AtlasStore:
                 self._ingest_node_summary(event)
             self.connection.commit()
             return cursor.rowcount == 1
+
+    def _ingest_private_message(self, event: dict[str, Any]) -> bool:
+        channel_name = event.get("channel_name")
+        text = event.get("message_text")
+        packet_id = event.get("packet_id")
+        sender = event.get("from_node")
+        destination = event.get("to_node")
+        if (
+            not isinstance(channel_name, str)
+            or not isinstance(text, str)
+            or not text
+            or len(text) > 280
+            or not isinstance(packet_id, int)
+            or not isinstance(sender, int)
+            or destination != 0xFFFFFFFF
+            or event.get("source") not in {"RF_OBSERVED", "MQTT_NETWORK"}
+        ):
+            raise EventValidationError("invalid private message companion")
+        allowed = {
+            item.strip().casefold()
+            for item in os.environ.get("ATLAS_PUBLIC_MESSAGE_CHANNELS", "Default,LZMesh,LZRF").split(",")
+            if item.strip()
+        }
+        if channel_name.casefold() not in allowed:
+            raise EventValidationError("message channel is not approved")
+        message_id = hashlib.sha256(
+            json.dumps([channel_name.casefold(), packet_id, sender, text], separators=(",", ":")).encode()
+        ).hexdigest()[:32]
+        self.connection.execute(
+            """
+            INSERT INTO channel_messages
+              (message_id, channel_name, channel_index, packet_id, from_node, to_node,
+               message_text, first_seen, last_seen, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(message_id) DO UPDATE SET last_seen=excluded.last_seen,
+              updated_at=excluded.updated_at
+            """,
+            (message_id, channel_name, event.get("channel_index"), packet_id, sender, destination,
+             text, event["observed_at"], event["observed_at"], event["observed_at"]),
+        )
+        cursor = self.connection.execute(
+            """
+            INSERT OR IGNORE INTO channel_message_receptions
+              (event_id, message_id, observer_id, observer_node_num, observed_at, source, rx_rssi, rx_snr)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (event["event_id"], message_id, event["observer_id"], event["observer_node_num"],
+             event["observed_at"], event["source"], event.get("rx_rssi"), event.get("rx_snr")),
+        )
+        return cursor.rowcount == 1
+
+    def list_message_channels(self) -> list[dict[str, Any]]:
+        allowed = {item.strip().casefold() for item in os.environ.get("ATLAS_PUBLIC_MESSAGE_CHANNELS", "Default,LZMesh,LZRF").split(",") if item.strip()}
+        with self.read_connection() as connection:
+            rows = connection.execute(
+                "SELECT channel_name, count(*) AS message_count, max(last_seen) AS last_seen "
+                "FROM channel_messages GROUP BY channel_name ORDER BY channel_name"
+            ).fetchall()
+        return [dict(row) for row in rows if row["channel_name"].casefold() in allowed]
+
+    def list_messages(self, limit: int = 100, channel_name: str | None = None, source: str = "both", before: str | None = None) -> list[dict[str, Any]]:
+        allowed = {item.strip().casefold() for item in os.environ.get("ATLAS_PUBLIC_MESSAGE_CHANNELS", "Default,LZMesh,LZRF").split(",") if item.strip()}
+        params: list[Any] = []
+        conditions = ["m.channel_name COLLATE NOCASE IN (" + ",".join("?" for _ in allowed) + ")"]
+        params.extend(allowed)
+        if channel_name:
+            conditions.append("m.channel_name=?")
+            params.append(channel_name)
+        if before:
+            conditions.append("m.last_seen < ?")
+            params.append(before)
+        source_condition = ""
+        if source in {"rf", "mqtt"}:
+            source_condition = " AND EXISTS (SELECT 1 FROM channel_message_receptions sr WHERE sr.message_id=m.message_id AND sr.source=?)"
+            params.append("RF_OBSERVED" if source == "rf" else "MQTT_NETWORK")
+        params.append(limit)
+        with self.read_connection() as connection:
+            rows = connection.execute(
+                f"""
+                SELECT m.*, (SELECT count(*) FROM channel_message_receptions r WHERE r.message_id=m.message_id) AS reception_count
+                FROM channel_messages m WHERE {' AND '.join(conditions)}{source_condition}
+                ORDER BY m.last_seen DESC, m.message_id DESC LIMIT ?
+                """, params
+            ).fetchall()
+            result = []
+            for row in rows:
+                item = dict(row)
+                item["receptions"] = [dict(reception) for reception in connection.execute(
+                    "SELECT event_id, observer_id, observer_node_num, observed_at, source, rx_rssi, rx_snr FROM channel_message_receptions WHERE message_id=? ORDER BY observed_at",
+                    (row["message_id"],),
+                )]
+                if source in {"rf", "mqtt"}:
+                    item["receptions"] = [r for r in item["receptions"] if r["source"] == ("RF_OBSERVED" if source == "rf" else "MQTT_NETWORK")]
+                result.append(item)
+            return result
+
+    def message_receptions(self, message_id: str) -> list[dict[str, Any]]:
+        allowed = {item.strip().casefold() for item in os.environ.get("ATLAS_PUBLIC_MESSAGE_CHANNELS", "Default,LZMesh,LZRF").split(",") if item.strip()}
+        with self.read_connection() as connection:
+            message = connection.execute(
+                "SELECT channel_name FROM channel_messages WHERE message_id=?", (message_id,)
+            ).fetchone()
+            if message is None or message["channel_name"].casefold() not in allowed:
+                return []
+            return [dict(row) for row in connection.execute(
+                "SELECT event_id, observer_id, observer_node_num, observed_at, source, rx_rssi, rx_snr "
+                "FROM channel_message_receptions WHERE message_id=? ORDER BY observed_at",
+                (message_id,),
+            )]
+
+    def purge_expired_messages(self, retention_days: int = 30, now: datetime | None = None) -> int:
+        if retention_days < 1:
+            raise ValueError("retention_days must be positive")
+        current = now or datetime.now(timezone.utc)
+        cutoff = (current - timedelta(days=retention_days)).isoformat().replace("+00:00", "Z")
+        with self.connection:
+            self.connection.execute(
+                "DELETE FROM channel_message_receptions WHERE message_id IN "
+                "(SELECT message_id FROM channel_messages WHERE last_seen < ?)",
+                (cutoff,),
+            )
+            cursor = self.connection.execute(
+                "DELETE FROM channel_messages WHERE last_seen < ?", (cutoff,)
+            )
+        return cursor.rowcount
 
     @staticmethod
     def _mark_historical_mqtt_replay(event: dict[str, Any]) -> None:
@@ -1004,15 +1195,9 @@ class AtlasStore:
                 event.get("rx_snr"),
             ),
         )
-        self.connection.execute(
-            """
-            DELETE FROM telemetry WHERE node_num=? AND event_id NOT IN (
-                SELECT event_id FROM telemetry WHERE node_num=?
-                ORDER BY observed_at DESC LIMIT 10000
-            )
-            """,
-            (node_num, node_num),
-        )
+        # Retention is maintained by the bounded rollup job, not during ingest.
+        # Keeping ingestion free of a per-node row cap prevents high-frequency
+        # nodes from silently deleting useful history before rollups are verified.
 
     def list_telemetry(self, limit: int = 500, node_num: int | None = None) -> list[dict[str, Any]]:
         with self.read_connection() as connection:
@@ -1042,6 +1227,215 @@ class AtlasStore:
         for row in result.values():
             row["metrics"] = json.loads(row["metrics"])
         return result
+
+    @staticmethod
+    def _telemetry_metric_registry() -> dict[str, tuple[str, str]]:
+        return {
+            "battery_level": ("Battery", "%"),
+            "voltage": ("Voltage", "V"),
+            "channel_utilization": ("Channel utilization", "%"),
+            "air_util_tx": ("Air utilization TX", "%"),
+            "uptime_seconds": ("Device uptime", "s"),
+            "temperature": ("Temperature", "°C"),
+            "relative_humidity": ("Relative humidity", "%"),
+            "barometric_pressure": ("Barometric pressure", "hPa"),
+            "ch1_voltage": ("Channel 1 voltage", "V"),
+            "ch1_current": ("Channel 1 current", "A"),
+            "ch2_voltage": ("Channel 2 voltage", "V"),
+            "ch2_current": ("Channel 2 current", "A"),
+            "ch3_voltage": ("Channel 3 voltage", "V"),
+            "ch3_current": ("Channel 3 current", "A"),
+        }
+
+    def telemetry_latest_for_observers(
+        self, observer_ids: list[str] | None = None, node_nums: list[int] | None = None
+    ) -> list[dict[str, Any]]:
+        """Return one latest value per observer/node/variant/metric.
+
+        JSON expansion is limited to the selected managed fleet and supported
+        metric registry so this remains a bounded dashboard read.
+        """
+        registry = self._telemetry_metric_registry()
+        with self.read_connection() as connection:
+            conditions = ["1=1"]
+            params: list[Any] = []
+            if observer_ids:
+                marks = ",".join("?" for _ in observer_ids)
+                conditions.append(f"t.observer_id IN ({marks})")
+                params.extend(observer_ids)
+            if node_nums:
+                marks = ",".join("?" for _ in node_nums)
+                conditions.append(f"t.node_num IN ({marks})")
+                params.extend(node_nums)
+            rows = connection.execute(
+                f"""
+                SELECT t.node_num, t.observer_id, t.variant, t.observed_at, t.source,
+                       je.key AS metric, CAST(je.value AS REAL) AS value
+                FROM telemetry t JOIN json_each(t.metrics) je
+                WHERE {' AND '.join(conditions)}
+                  AND je.key IN ({','.join('?' for _ in registry)})
+                  AND json_type(t.metrics, '$.' || je.key) IN ('integer', 'real')
+                  AND t.event_id = (
+                    SELECT newest.event_id FROM telemetry newest
+                    WHERE newest.node_num=t.node_num AND newest.observer_id=t.observer_id
+                      AND newest.variant=t.variant
+                      AND json_type(newest.metrics, '$.' || je.key) IN ('integer', 'real')
+                    ORDER BY newest.observed_at DESC, newest.event_id DESC LIMIT 1
+                  )
+                ORDER BY t.observer_id, t.node_num, metric
+                """,
+                [*params, *registry.keys()],
+            ).fetchall()
+        return [
+            {
+                **dict(row),
+                "label": registry[row["metric"]][0],
+                "unit": registry[row["metric"]][1],
+            }
+            for row in rows
+        ]
+
+    def telemetry_series(
+        self,
+        start: str,
+        end: str,
+        observer_ids: list[str] | None = None,
+        node_nums: list[int] | None = None,
+        metrics: list[str] | None = None,
+        bucket_seconds: int = 360,
+    ) -> list[dict[str, Any]]:
+        registry = self._telemetry_metric_registry()
+        selected_metrics = [metric for metric in (metrics or list(registry)) if metric in registry]
+        if not selected_metrics:
+            return []
+        with self.read_connection() as connection:
+            conditions = ["t.observed_at >= ?", "t.observed_at < ?"]
+            params: list[Any] = [start, end]
+            if observer_ids:
+                conditions.append(f"t.observer_id IN ({','.join('?' for _ in observer_ids)})")
+                params.extend(observer_ids)
+            if node_nums:
+                conditions.append(f"t.node_num IN ({','.join('?' for _ in node_nums)})")
+                params.extend(node_nums)
+            marks = ",".join("?" for _ in selected_metrics)
+            params.extend(selected_metrics)
+            rows = connection.execute(
+                f"""
+                SELECT t.node_num, t.observer_id, t.variant, je.key AS metric,
+                       (CAST(strftime('%s', t.observed_at) AS INTEGER) / ?) * ? AS bucket,
+                       avg(CAST(je.value AS REAL)) AS avg_value,
+                       min(CAST(je.value AS REAL)) AS min_value,
+                       max(CAST(je.value AS REAL)) AS max_value,
+                       count(*) AS sample_count,
+                       max(t.observed_at) AS last_observed_at
+                FROM telemetry t JOIN json_each(t.metrics) je
+                WHERE {' AND '.join(conditions)}
+                  AND je.key IN ({marks})
+                  AND json_type(t.metrics, '$.' || je.key) IN ('integer', 'real')
+                GROUP BY t.node_num, t.observer_id, t.variant, je.key, bucket
+                ORDER BY bucket, t.observer_id, t.node_num, metric
+                """,
+                [bucket_seconds, bucket_seconds, *params],
+            ).fetchall()
+        return [
+            {
+                "node_num": row["node_num"],
+                "observer_id": row["observer_id"],
+                "variant": row["variant"],
+                "metric": row["metric"],
+                "unit": registry[row["metric"]][1],
+                "bucket_start_ms": int(row["bucket"] or 0) * 1000,
+                "avg": row["avg_value"],
+                "min": row["min_value"],
+                "max": row["max_value"],
+                "count": row["sample_count"],
+                "last_observed_at": row["last_observed_at"],
+            }
+            for row in rows
+        ]
+
+    def rollup_telemetry(
+        self, start: str, end: str, resolution_seconds: int = 900
+    ) -> dict[str, int | str]:
+        """Recompute one bounded raw-telemetry window idempotently.
+
+        This is deliberately a maintenance operation, not part of ingest. A
+        caller can process finished windows in small batches and only enable
+        age-based deletion after verifying the resulting buckets.
+        """
+        if resolution_seconds not in (900, 3600, 86400):
+            raise ValueError("telemetry rollup resolution must be 15m, 1h, or 1d")
+        registry = self._telemetry_metric_registry()
+        aggregates: dict[tuple[Any, ...], dict[str, Any]] = {}
+        latest: dict[tuple[Any, ...], dict[str, Any]] = {}
+        with self.read_connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT node_num, observer_id, source, observed_at, variant, metrics
+                FROM telemetry
+                WHERE observed_at >= ? AND observed_at < ?
+                ORDER BY observed_at, event_id
+                """,
+                (start, end),
+            ).fetchall()
+        for row in rows:
+            try:
+                observed_epoch = int(datetime.fromisoformat(row["observed_at"].replace("Z", "+00:00")).timestamp())
+                metrics = json.loads(row["metrics"])
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            if not isinstance(metrics, dict):
+                continue
+            bucket_epoch = (observed_epoch // resolution_seconds) * resolution_seconds
+            bucket = datetime.fromtimestamp(bucket_epoch, tz=timezone.utc).isoformat().replace("+00:00", "Z")
+            for metric, raw_value in metrics.items():
+                if metric not in registry or not isinstance(raw_value, (int, float)) or isinstance(raw_value, bool):
+                    continue
+                key = (row["node_num"], row["observer_id"], row["variant"], metric, bucket, resolution_seconds)
+                aggregate = aggregates.setdefault(key, {"count": 0, "sum": 0.0, "min": raw_value, "max": raw_value, "last": raw_value, "last_at": row["observed_at"]})
+                aggregate["count"] += 1
+                aggregate["sum"] += float(raw_value)
+                aggregate["min"] = min(aggregate["min"], raw_value)
+                aggregate["max"] = max(aggregate["max"], raw_value)
+                if row["observed_at"] >= aggregate["last_at"]:
+                    aggregate["last"], aggregate["last_at"] = raw_value, row["observed_at"]
+                latest_key = (row["node_num"], row["observer_id"], row["variant"], metric)
+                if latest_key not in latest or row["observed_at"] >= latest[latest_key]["observed_at"]:
+                    latest[latest_key] = {"value": float(raw_value), "observed_at": row["observed_at"], "source": row["source"], "unit": registry[metric][1]}
+        with self.lock:
+            for key, aggregate in aggregates.items():
+                node_num, observer_id, variant, metric, bucket, resolution = key
+                self.connection.execute(
+                    """
+                    INSERT INTO telemetry_rollups
+                      (node_num, observer_id, variant, metric, unit, bucket_start,
+                       resolution_seconds, sample_count, value_sum, value_min,
+                       value_max, last_value, last_observed_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(node_num, observer_id, variant, metric, bucket_start, resolution_seconds)
+                    DO UPDATE SET unit=excluded.unit, sample_count=excluded.sample_count,
+                      value_sum=excluded.value_sum, value_min=excluded.value_min,
+                      value_max=excluded.value_max, last_value=excluded.last_value,
+                      last_observed_at=excluded.last_observed_at
+                    """,
+                    (node_num, observer_id, variant, metric, registry[metric][1], bucket, resolution,
+                     aggregate["count"], aggregate["sum"], aggregate["min"], aggregate["max"], aggregate["last"], aggregate["last_at"]),
+                )
+            for (node_num, observer_id, variant, metric), value in latest.items():
+                self.connection.execute(
+                    """
+                    INSERT INTO telemetry_latest
+                      (node_num, observer_id, variant, metric, value, observed_at, source, unit)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(node_num, observer_id, variant, metric)
+                    DO UPDATE SET value=excluded.value, observed_at=excluded.observed_at,
+                      source=excluded.source, unit=excluded.unit
+                    WHERE excluded.observed_at >= telemetry_latest.observed_at
+                    """,
+                    (node_num, observer_id, variant, metric, value["value"], value["observed_at"], value["source"], value["unit"]),
+                )
+            self.connection.commit()
+        return {"start": start, "end": end, "resolution_seconds": resolution_seconds, "samples": len(rows), "rollups": len(aggregates), "latest": len(latest)}
 
     def _ingest_node_info(self, event: dict[str, Any]) -> None:
         node_info = event.get("node_info")

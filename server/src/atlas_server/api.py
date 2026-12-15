@@ -421,6 +421,98 @@ def create_app(
     ) -> list[dict[str, Any]]:
         return store.list_telemetry(limit, node_num)
 
+    def csv_values(value: str | None) -> list[str]:
+        return [item.strip() for item in (value or "").split(",") if item.strip()]
+
+    @app.get("/api/v1/telemetry/collectors")
+    def telemetry_collectors() -> list[dict[str, Any]]:
+        """Managed collector registry plus the metrics actually present in telemetry."""
+        health = {row["observer_id"]: row for row in store.list_observer_health()}
+        for observer_id, configured in observer_config.items():
+            row = health.setdefault(observer_id, {"observer_id": observer_id})
+            row.update({key: value for key, value in configured.items() if key not in row})
+        available = store.telemetry_latest_for_observers(list(health))
+        metrics: dict[str, set[str]] = defaultdict(set)
+        for row in available:
+            metrics[row["observer_id"]].add(row["metric"])
+        now = datetime.now(timezone.utc)
+        result = []
+        for observer_id, row in sorted(health.items()):
+            heartbeat = row.get("last_heartbeat")
+            age = None
+            if heartbeat:
+                age = max(0.0, (now - datetime.fromisoformat(heartbeat.replace("Z", "+00:00"))).total_seconds())
+            result.append({
+                **row,
+                "heartbeat_age_seconds": age,
+                "status": (
+                    "offline" if age is None or age > 180 else
+                    "degraded" if not row.get("mux_connected") or row.get("delivery_queue_depth", 0) > 0 else
+                    "online"
+                ),
+                "available_metrics": sorted(metrics.get(observer_id, set())),
+            })
+        return result
+
+    @app.get("/api/v1/telemetry/latest")
+    def telemetry_latest(
+        collector_ids: str | None = Query(None, alias="collectorIds"),
+        node_nums: str | None = Query(None, alias="nodeNums"),
+    ) -> list[dict[str, Any]]:
+        nodes = [int(value) for value in csv_values(node_nums) if value.isdigit()]
+        return store.telemetry_latest_for_observers(csv_values(collector_ids) or None, nodes or None)
+
+    @app.get("/api/v1/telemetry/series")
+    def telemetry_series(
+        start: str,
+        end: str,
+        collector_ids: str | None = Query(None, alias="collectorIds"),
+        node_nums: str | None = Query(None, alias="nodeNums"),
+        metric_names: str | None = Query(None, alias="metrics"),
+    ) -> dict[str, Any]:
+        try:
+            start_dt = datetime.fromisoformat(start.replace("Z", "+00:00"))
+            end_dt = datetime.fromisoformat(end.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise HTTPException(422, "start and end must be ISO timestamps") from exc
+        if end_dt <= start_dt or (end_dt - start_dt).total_seconds() > 3 * 365 * 86400:
+            raise HTTPException(422, "invalid or oversized telemetry range")
+        span = (end_dt - start_dt).total_seconds()
+        bucket_seconds = max(60, math.ceil(span / 240))
+        nodes = [int(value) for value in csv_values(node_nums) if value.isdigit()]
+        points = store.telemetry_series(
+            start_dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+            end_dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+            csv_values(collector_ids) or None,
+            nodes or None,
+            csv_values(metric_names) or None,
+            bucket_seconds,
+        )
+        return {"bucketSeconds": bucket_seconds, "points": points, "partial": False}
+
+    @app.get("/api/v1/messages")
+    def messages(channel: str | None = None, source: str = Query("both", pattern="^(rf|mqtt|both)$"), limit: int = Query(100, ge=1, le=200), before: str | None = None) -> JSONResponse:
+        return JSONResponse({"enabled": True, "channels": store.list_message_channels(), "messages": store.list_messages(limit, channel, source, before)}, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/v1/messages/channels")
+    def message_channels() -> JSONResponse:
+        return JSONResponse({"enabled": True, "channels": store.list_message_channels()}, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/v1/messages/{message_id}/receptions")
+    def message_receptions(message_id: str) -> JSONResponse:
+        return JSONResponse(store.message_receptions(message_id), headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/v1/messages/events", status_code=202)
+    async def ingest_private_message(event: dict[str, Any], x_atlas_ingest_token: str | None = Header(default=None)) -> dict[str, Any]:
+        authorize(x_atlas_ingest_token, event.get("observer_id"))
+        if event.get("event") != "private_message":
+            raise HTTPException(422, "private companion event required")
+        try:
+            accepted = await run_in_threadpool(store.ingest, event)
+        except EventValidationError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"accepted": accepted, "duplicate": not accepted}
+
     @app.get("/api/v1/quality")
     def quality() -> dict[str, Any]:
         return cached_response("quality", 60, lambda: store.quality_metrics(24))

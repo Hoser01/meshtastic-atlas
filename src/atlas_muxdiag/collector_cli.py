@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import logging
 import os
 import signal
@@ -18,6 +20,15 @@ from .capture import CaptureConfig, CaptureRunner, EventWriter, NullEventWriter
 from .cli import positive_int
 from .delivery import DurableEventWriter
 from .normalize import EventNormalizer, parse_node_num
+
+
+def private_message_api_url(api_url: str) -> str:
+    base = api_url.rstrip("/")
+    if base.endswith("/api/v1/events"):
+        return base[:-len("/events")] + "messages/events"
+    if base.endswith("/api/v1"):
+        return base + "/messages/events"
+    return base + "/messages/events"
 
 
 class NormalizedWriter:
@@ -93,6 +104,9 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--max-frames", type=positive_int, default=0)
     result.add_argument("--max-raw-bytes", type=positive_int, default=0)
     result.add_argument("--correlation-window", type=float, default=600.0)
+    result.add_argument("--enable-messages", action="store_true", help="opt in to approved broadcast message companion delivery")
+    result.add_argument("--message-channels", default=os.environ.get("ATLAS_MESSAGE_CHANNELS", '{"0":"Default","1":"LZMesh","3":"LZRF"}'))
+    result.add_argument("--private-spool", type=Path)
     result.add_argument("--enable-mqtt", action="store_true", help="explicitly enable MQTT output")
     result.add_argument("--mqtt-host")
     result.add_argument("--mqtt-port", type=int, default=1883)
@@ -136,6 +150,51 @@ def main() -> int:
         spool_max_bytes=args.spool_max_bytes,
         api_timeout=args.api_timeout,
     )
+    try:
+        message_channels = {int(key): str(value) for key, value in json.loads(args.message_channels).items()}
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        parser().error("--message-channels must be a JSON object of channel indexes to names")
+    private_output = None
+    if args.enable_messages:
+        if not args.api_url:
+            parser().error("--enable-messages requires --api-url")
+        private_spool = args.private_spool or (args.spool.with_name(f"{args.spool.stem}.private.db") if args.spool else None)
+        if private_spool is None:
+            parser().error("--enable-messages requires --spool or --private-spool")
+        private_output = DurableEventWriter(
+            None,
+            output_max_bytes=0,
+            output_backups=0,
+            api_url=private_message_api_url(args.api_url),
+            api_token=api_token,
+            spool=private_spool,
+            spool_max_events=args.spool_max_events,
+            spool_max_bytes=args.spool_max_bytes,
+            api_timeout=args.api_timeout,
+        )
+
+    def private_message(message: dict[str, Any]) -> None:
+        if private_output is None:
+            return
+        identity = json.dumps([message["observer_id"], message["packet_id"], message["from_node"], message["channel_name"], message["message_text"]], separators=(",", ":"), sort_keys=True)
+        private_output.write({
+            "schema_version": 1,
+            "event_id": hashlib.sha256(identity.encode()).hexdigest()[:32],
+            "event": "private_message",
+            "observer_id": message["observer_id"],
+            "observer_node_num": message["observer_node_num"],
+            "observer_node_id": f"!{int(message['observer_node_num']):08x}",
+            "observed_at": message["observed_at"],
+            "source": "RF_OBSERVED",
+            "channel_name": message["channel_name"],
+            "channel_index": message["channel_index"],
+            "packet_id": message["packet_id"],
+            "from_node": message["from_node"],
+            "to_node": message["to_node"],
+            "message_text": message["message_text"],
+            "rx_rssi": message["rx_rssi"],
+            "rx_snr": message["rx_snr"],
+        })
     mqtt_output = None
     if args.enable_mqtt:
         from .mqtt_output import MqttPublisher
@@ -171,12 +230,14 @@ def main() -> int:
             port=args.port,
             observer_id=args.observer_id,
             local_node_num=args.local_node,
+            message_channels=message_channels if args.enable_messages else None,
             duration=args.duration,
             max_frames=args.max_frames,
             max_raw_bytes=args.max_raw_bytes,
         ),
         diagnostic,
         normalize,
+        private_message,
     )
     signal.signal(signal.SIGINT, lambda *_: runner.stop())
     signal.signal(signal.SIGTERM, lambda *_: runner.stop())
@@ -217,6 +278,8 @@ def main() -> int:
         if mqtt_output is not None:
             mqtt_output.close()
         output.close()
+        if private_output is not None:
+            private_output.close()
 
 
 if __name__ == "__main__":

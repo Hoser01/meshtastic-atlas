@@ -19,11 +19,20 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from google.protobuf.message import DecodeError
 from meshtastic.protobuf import mesh_pb2, mqtt_pb2, portnums_pb2
 
-from .decode import ProtobufDecoder
+from .decode import ProtobufDecoder, extract_private_message_packet
 from .mqtt_normalize import MqttEventNormalizer
 
 LOG = logging.getLogger("atlas_mqttdiag")
 DEFAULT_PSK = base64.b64decode("1PG7OiApB1nwvP+rz05pAQ==")
+
+
+def private_message_api_url(api_url: str) -> str:
+    base = api_url.rstrip("/")
+    if base.endswith("/api/v1/events"):
+        return base[:-len("/events")] + "messages/events"
+    if base.endswith("/api/v1"):
+        return base + "/messages/events"
+    return base + "/messages/events"
 
 
 def _utc_now() -> str:
@@ -147,6 +156,31 @@ def analyze_payload(
     }
 
 
+def analyze_private_message(
+    payload: bytes, keys: dict[int, tuple[str, bytes]], approved_names: set[str]
+) -> dict[str, Any] | None:
+    envelope = mqtt_pb2.ServiceEnvelope()
+    envelope.ParseFromString(payload)
+    if not envelope.HasField("packet"):
+        return None
+    packet = mesh_pb2.MeshPacket()
+    packet.CopyFrom(envelope.packet)
+    decoded, key_index = decrypt_data(packet, keys)
+    if decoded is not None and not packet.HasField("decoded"):
+        packet.ClearField("encrypted")
+        packet.decoded.CopyFrom(decoded)
+    channel_names = {index: name for index, (name, _key) in keys.items() if name.casefold() in approved_names}
+    private = extract_private_message_packet(packet, channel_names)
+    if private is None or private["via_mqtt"]:
+        return None
+    gateway_id = envelope.gateway_id or ""
+    try:
+        gateway_node = int(gateway_id.removeprefix("!"), 16)
+    except ValueError:
+        return None
+    return {**private, "gateway_id": gateway_id, "observer_node_num": gateway_node, "observer_id": f"MQTT:!{gateway_node:08x}", "key_index": key_index}
+
+
 def analyze_message(
     topic: str, payload: bytes, keys: dict[int, tuple[str, bytes]]
 ) -> dict[str, Any]:
@@ -200,13 +234,16 @@ class DiagnosticCollector:
         keys: dict[int, tuple[str, bytes]],
         stream: Any,
         event_writer: Any | None = None,
+        private_writer: Any | None = None,
     ) -> None:
         self.args = args
         self.keys = keys
         self.stream = stream
         self.count = 0
         self.event_writer = event_writer
+        self.private_writer = private_writer
         self.normalizer = MqttEventNormalizer()
+        self.approved_message_channels = {item.strip().casefold() for item in os.environ.get("ATLAS_PUBLIC_MESSAGE_CHANNELS", "Default,LZMesh,LZRF").split(",") if item.strip()}
         self.stop_event = threading.Event()
         self.client = mqtt.Client(
             mqtt.CallbackAPIVersion.VERSION2,
@@ -253,6 +290,31 @@ class DiagnosticCollector:
                 "error": type(exc).__name__,
             }
         self.stream.write(record)
+        if self.private_writer is not None:
+            try:
+                private = analyze_private_message(bytes(message.payload), self.keys, self.approved_message_channels)
+                if private is not None:
+                    identity = json.dumps([private["observer_id"], private["packet_id"], private["from_node"], private["channel_name"], private["message_text"]], separators=(",", ":"), sort_keys=True)
+                    self.private_writer.write({
+                        "schema_version": 1,
+                        "event_id": hashlib.sha256(identity.encode()).hexdigest()[:32],
+                        "event": "private_message",
+                        "observer_id": private["observer_id"],
+                        "observer_node_num": private["observer_node_num"],
+                        "observer_node_id": f"!{private['observer_node_num']:08x}",
+                        "observed_at": record["observed_at"],
+                        "source": "MQTT_NETWORK",
+                        "channel_name": private["channel_name"],
+                        "channel_index": private["channel_index"],
+                        "packet_id": private["packet_id"],
+                        "from_node": private["from_node"],
+                        "to_node": private["to_node"],
+                        "message_text": private["message_text"],
+                        "rx_rssi": private["rx_rssi"],
+                        "rx_snr": private["rx_snr"],
+                    })
+            except Exception:
+                LOG.exception("private message extraction failed")
         if self.event_writer is not None:
             for event in self.normalizer.process(record):
                 try:
@@ -303,6 +365,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--spool-max-events", type=int, default=50_000)
     result.add_argument("--spool-max-bytes", type=int, default=256 * 1024 * 1024)
     result.add_argument("--api-timeout", type=float, default=5.0)
+    result.add_argument("--enable-messages", action="store_true", help="opt in to approved broadcast message companion delivery")
+    result.add_argument("--private-spool", type=Path)
     result.add_argument("-v", "--verbose", action="store_true")
     return result
 
@@ -357,7 +421,16 @@ def main() -> int:
             spool_max_bytes=args.spool_max_bytes,
             api_timeout=args.api_timeout,
         )
-    collector = DiagnosticCollector(args, keys, stream, event_writer)
+    private_writer = None
+    if args.enable_messages:
+        if not args.api_url:
+            parser().error("--enable-messages requires --api-url")
+        private_spool = args.private_spool or (args.spool.with_name(f"{args.spool.stem}.private.db") if args.spool else None)
+        if private_spool is None:
+            parser().error("--enable-messages requires --spool or --private-spool")
+        from .delivery import DurableEventWriter
+        private_writer = DurableEventWriter(None, output_max_bytes=0, output_backups=0, api_url=private_message_api_url(args.api_url), api_token=api_token, spool=private_spool, spool_max_events=args.spool_max_events, spool_max_bytes=args.spool_max_bytes, api_timeout=args.api_timeout)
+    collector = DiagnosticCollector(args, keys, stream, event_writer, private_writer)
     signal.signal(signal.SIGINT, lambda *_: collector.stop_event.set())
     signal.signal(signal.SIGTERM, lambda *_: collector.stop_event.set())
     try:
@@ -366,6 +439,8 @@ def main() -> int:
         stream.close()
         if event_writer is not None:
             event_writer.close()
+        if private_writer is not None:
+            private_writer.close()
 
 
 if __name__ == "__main__":

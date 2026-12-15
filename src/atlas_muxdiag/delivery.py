@@ -83,6 +83,8 @@ class DeliveryQueue:
         self.next_attempt = 0.0
         self.backoff = 1.0
         path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch(mode=0o600, exist_ok=True)
+        path.chmod(0o600)
         self.database = sqlite3.connect(path, check_same_thread=False)
         self.database.execute("PRAGMA journal_mode=WAL")
         self.database.execute("PRAGMA synchronous=NORMAL")

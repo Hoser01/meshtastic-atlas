@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily ATLAS public message retention purge
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15m
+Unit=atlas-message-retention.service
+
+[Install]
+WantedBy=timers.target

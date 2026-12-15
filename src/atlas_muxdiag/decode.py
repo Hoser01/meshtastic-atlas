@@ -8,6 +8,46 @@ from google.protobuf.json_format import MessageToDict
 from google.protobuf.message import DecodeError
 from meshtastic.protobuf import admin_pb2, mesh_pb2, portnums_pb2, telemetry_pb2
 
+BROADCAST_NODE = 0xFFFFFFFF
+MAX_MESSAGE_BYTES = 280
+
+
+def extract_private_message_packet(packet: Any, channel_names: dict[int, str]) -> dict[str, Any] | None:
+    """Extract approved broadcast text without adding it to safe diagnostics."""
+    if not channel_names or not packet.HasField("decoded"):
+        return None
+    if int(packet.to) != BROADCAST_NODE or int(packet.decoded.portnum) != portnums_pb2.PortNum.TEXT_MESSAGE_APP:
+        return None
+    channel = int(packet.channel)
+    channel_name = channel_names.get(channel)
+    if not channel_name or not packet.decoded.payload or len(packet.decoded.payload) > MAX_MESSAGE_BYTES:
+        return None
+    try:
+        text = bytes(packet.decoded.payload).decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    if not text or "\x00" in text or len(text) > MAX_MESSAGE_BYTES:
+        return None
+    return {
+        "channel_name": channel_name,
+        "channel_index": channel,
+        "packet_id": int(packet.id),
+        "from_node": int(getattr(packet, "from")),
+        "to_node": int(packet.to),
+        "message_text": text,
+        "rx_rssi": int(packet.rx_rssi) or None,
+        "rx_snr": float(packet.rx_snr) or None,
+        "via_mqtt": bool(packet.via_mqtt),
+    }
+
+
+def extract_private_message(payload: bytes, channel_names: dict[int, str]) -> dict[str, Any] | None:
+    message = mesh_pb2.FromRadio()
+    message.ParseFromString(payload)
+    if message.WhichOneof("payload_variant") != "packet":
+        return None
+    return extract_private_message_packet(message.packet, channel_names)
+
 
 def _enum_name(wrapper: Any, value: int) -> str | None:
     try:
