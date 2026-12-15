@@ -9,6 +9,13 @@ channel keys, private addresses, packet payloads, or other secrets.
 The repository version is authoritative. Deployment-specific incident evidence
 and rollback archives stay on the server and are not committed.
 
+## 0.3.57 — 2026-12-15
+
+### Collector delivery fix
+
+- Fixed the approved-message companion endpoint URL for collectors configured
+  with the standard `/api/v1/events` API URL.
+
 ## 0.3.56 — 2026-12-15
 
 ### Public message board and telemetry

@@ -29,7 +29,7 @@ DEFAULT_PSK = base64.b64decode("1PG7OiApB1nwvP+rz05pAQ==")
 def private_message_api_url(api_url: str) -> str:
     base = api_url.rstrip("/")
     if base.endswith("/api/v1/events"):
-        return base[:-len("/events")] + "messages/events"
+        return base[:-len("/events")] + "/messages/events"
     if base.endswith("/api/v1"):
         return base + "/messages/events"
     return base + "/messages/events"

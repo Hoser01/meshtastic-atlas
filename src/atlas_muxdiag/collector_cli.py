@@ -25,7 +25,7 @@ from .normalize import EventNormalizer, parse_node_num
 def private_message_api_url(api_url: str) -> str:
     base = api_url.rstrip("/")
     if base.endswith("/api/v1/events"):
-        return base[:-len("/events")] + "messages/events"
+        return base[:-len("/events")] + "/messages/events"
     if base.endswith("/api/v1"):
         return base + "/messages/events"
     return base + "/messages/events"
