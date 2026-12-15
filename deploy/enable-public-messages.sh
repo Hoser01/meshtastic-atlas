@@ -26,7 +26,7 @@ systemctl cat "$service" >/dev/null
 
 exec_start=$(systemctl cat "$service" | sed -n 's/^ExecStart=//p' | tail -n 1)
 [[ -n "$exec_start" ]] || { echo "no ExecStart found in $service" >&2; exit 1; }
-[[ "$exec_start" == *"atlas-collector"* ]] || { echo "$service is not an atlas-collector service" >&2; exit 1; }
+[[ "$exec_start" == *"atlas-collector"* || "$exec_start" == *"atlas-mqttdiag"* ]] || { echo "$service is not an ATLAS message collector" >&2; exit 1; }
 
 if [[ "$exec_start" != *"--enable-messages"* ]]; then
   spool=$(sed -n 's/.* --spool \([^ ]*\).*/\1/p' <<<"$exec_start")
@@ -38,7 +38,11 @@ if [[ "$exec_start" != *"--enable-messages"* ]]; then
   {
     echo '[Service]'
     echo 'ExecStart='
-    printf "ExecStart=%s --enable-messages --message-channels '%s' --private-spool %s\n" "$exec_start" "$channel_map" "$private_spool"
+    if [[ "$exec_start" == *"atlas-mqttdiag"* ]]; then
+      printf "ExecStart=%s --enable-messages --private-spool %s\n" "$exec_start" "$private_spool"
+    else
+      printf "ExecStart=%s --enable-messages --message-channels '%s' --private-spool %s\n" "$exec_start" "$channel_map" "$private_spool"
+    fi
   } >"$dropin"
   chmod 0644 "$dropin"
 else
