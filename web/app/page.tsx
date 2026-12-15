@@ -12,6 +12,7 @@ import {
   Layers3,
   List,
   LoaderCircle,
+  Map as MapIcon,
   Menu,
   Minus,
   Pause,
@@ -1753,6 +1754,7 @@ export default function Home() {
         </div>
         <div className="top-actions">
           <div className="text-scale-control" aria-label="Interface text size"><button onClick={() => adjustUiScale(-0.05)} disabled={uiScale <= 0.9} aria-label="Decrease interface size"><Minus size={13} /></button><span>{Math.round(uiScale * 100)}%</span><button onClick={() => adjustUiScale(0.05)} disabled={uiScale >= 1.4} aria-label="Increase interface size"><Plus size={13} /></button></div>
+          <a className="simple-map-link" data-tour="simple-map" href="https://map.lzmesh.com/" aria-label="Open the LZMesh Simple Map" title="Open the LZMesh Simple Map"><MapIcon size={15} /><span>Simple Map</span></a>
           <button className="icon-button" data-tour="observer-control" aria-label="Observer health" title="Observers" onClick={() => { setLegendOpen(false); setHelpOpen(false); setObserversOpen(true); }}><RadioTower size={18} /></button>
           <button className="icon-button" aria-label="Help" onClick={() => { setLegendOpen(false); setHelpOpen(true); }}><CircleHelp size={18} /></button>
           <button className={`icon-button ${legendOpen ? "active" : ""}`} aria-label="Map legend" title="Map legend" onClick={() => setLegendOpen((open) => !open)}><List size={18} /></button>

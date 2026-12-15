@@ -11,6 +11,9 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+- Added a compact **Simple Map** link beside the interface text-size controls,
+  with a mobile icon treatment, Help Center guidance, and a dedicated guided-tour
+  step explaining the simpler map at map.lzmesh.com.
 - Fixed a React hydration mismatch by keeping the server-rendered fallback
   timeline deterministic and applying browser-local live timestamps only after
   hydration.

@@ -25,6 +25,7 @@ const faqs = [
   ["See recent packet movement", "Enable Live Packet Paths under Map Layers. Lines and moving dots appear only when both required endpoints have usable positions, and they expire quickly."],
   ["Follow a packet", "Open a packet from Packet activity, then choose Follow Packet. ATLAS highlights the known sender, destination, observer, and any explicit traceroute segments."],
   ["Make text easier to read", "Use the − and + in the title bar. This changes interface text and panels without changing the map zoom."],
+  ["Open the simpler LZMesh map", "Select Simple Map beside the text-size controls. It opens map.lzmesh.com for a cleaner, traditional node-map view without ATLAS evidence and analysis tools."],
   ["Tell whether a node is live", "Brightness and glow follow recent packet activity. Position age is shown separately in Node Evidence; an old position does not automatically mean the node is active."],
   ["Use the heatmaps", "RF Reachability summarizes observed ability to reach collectors, weighted by hops. Activity Heatmap shows where recent packets concentrate. Neither one is a terrain prediction."],
 ];
@@ -35,7 +36,7 @@ function Plain({ children }: { children: ReactNode }) {
 
 function AnnotatedMap() {
   return <div className="annotated-map" aria-label="Annotated ATLAS screen layout">
-      <div className="annotated-top"><b>ATLAS</b><i /><i /><span>● LIVE</span><em>− &nbsp; + &nbsp; ?</em></div>
+      <div className="annotated-top"><b>ATLAS</b><i /><i /><span>● LIVE</span><em>− &nbsp; + &nbsp; SIMPLE MAP &nbsp; ?</em></div>
     <div className="annotated-body">
       <div className="annotated-network"><small>NETWORK VIEW</small><span><Search size={10} /> Find node…</span><hr /><b>Nodes by last heard</b></div>
       <div className="annotated-controls"><Crosshair size={11} /><SlidersHorizontal size={11} /><Layers3 size={11} /></div>
@@ -118,7 +119,7 @@ export function HelpCenter({ onClose, onStartTour, legend }: { onClose: () => vo
             <details><summary>A node shows the wrong place</summary><p>Check Position Age in Node Evidence. ATLAS retains the last valid position until the node reports a newer one. A reported 0,0 is rejected as incorrectly configured.</p></details>
             <details><summary>The mobile screen is crowded</summary><p>Close Node Evidence or Network View when finished. The timeline is intentionally hidden on small screens so it does not cover map controls.</p></details>
           </div>
-          <p className="help-version">HELP CONTENT · ATLAS WEB 0.3.49</p>
+          <p className="help-version">HELP CONTENT · ATLAS WEB 0.3.55</p>
         </>}
       </div>
     </section>
@@ -127,7 +128,8 @@ export function HelpCenter({ onClose, onStartTour, legend }: { onClose: () => vo
 
 type TourStep = { target: string; title: string; text: string; opensNode?: boolean; opensLayers?: boolean; opensObservers?: boolean };
 const tourSteps: TourStep[] = [
-  { target: "[data-tour='topbar']", title: "Status and display", text: "A pulsing red dot means LIVE, purple means REPLAY, and yellow means PAUSED. Click the status indicator to return to live activity. This bar also shows network totals, text size, observer health, Help, and the legend." },
+  { target: "[data-tour='topbar']", title: "Status and display", text: "A pulsing red dot means LIVE, purple means REPLAY, and yellow means PAUSED. Click the status indicator to return to live activity. This bar also shows network totals, text size, access to the Simple Map, observer health, Help, and the legend." },
+  { target: "[data-tour='simple-map']", title: "Simple Map", text: "Use this button when you want the cleaner, traditional LZMesh node map at map.lzmesh.com instead of ATLAS evidence, provenance, packet, and coverage tools." },
   { target: "[data-tour='observer-control']", title: "Observer health", text: "The radio-tower button opens network operations. It shows whether each remote collector, its MUX connection, and delivery path are healthy." },
   { target: "[data-tour='observer-detail']", title: "Observer details", text: "ATLAS opened the dashboard and selected an observer. Online means its heartbeat, MUX, and queue are healthy. Quiet means it is connected but has not supplied unique direct-RF evidence within an hour. Inspect uptime, frame progress, reconnect epoch, queue depth, recent RF, warnings, and registered site information here.", opensObservers: true },
   { target: "[data-tour='network']", title: "Find and filter nodes", text: "Search by name or ID. The list has one row per known node, ordered by when it was last heard." },
