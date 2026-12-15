@@ -19,6 +19,16 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn('href="https://atlas.lzmesh.com/"', page)
         self.assertIn('<svg viewBox="0 0 24 24"', page)
 
+    def test_map_supports_node_deep_links(self):
+        response = self.client.get("/")
+        page = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("params.get('nodeID')", page)
+        self.assertIn("params.get('nodeid')", page)
+        self.assertIn("applyNodeDeepLink", page)
+        self.assertIn('id="mapNotice"', page)
+
     @patch.object(map_app, "fetch_atlas_nodes")
     def test_summary_counts_age_windows(self, fetch_nodes):
         fetch_nodes.return_value = {

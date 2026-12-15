@@ -11,6 +11,10 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+- Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase
+  `nodeid` and decimal IDs also accepted); the map selects the node, opens its
+  details, chooses its age window, and moves to its retained position, with
+  brief messages for unknown nodes or missing positions.
 - Added an opt-in, responsive guided tour to the simplified LZMesh map covering
   its status, node search and filters, map styles and tools, provenance legend,
   node details, and footer; expanded its Help content and added a radio-wave RF

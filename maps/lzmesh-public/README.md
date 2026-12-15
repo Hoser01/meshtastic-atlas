@@ -15,6 +15,19 @@ This map is the simplified node view. The **ATLAS** header button opens
 `https://atlas.lzmesh.com/` for packet evidence, provenance, observer health,
 timeline replay, and RF coverage analysis.
 
+## Node deep links
+
+Append a Meshtastic node ID to the map URL to select that node, open its details,
+switch to the age window containing it, and move to its retained position:
+
+```text
+https://map.lzmesh.com/?nodeID=!4478d329
+```
+
+The lowercase spelling `nodeid` and a decimal node number are also accepted. If
+the node is unknown or has no retained position, the map displays a brief status
+message instead of navigating to an invalid location.
+
 ## Configuration
 
 Runtime configuration stays outside Git. Supported environment variables are:
