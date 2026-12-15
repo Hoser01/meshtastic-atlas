@@ -11,6 +11,10 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+- Added an opt-in, responsive guided tour to the simplified LZMesh map covering
+  its status, node search and filters, map styles and tools, provenance legend,
+  node details, and footer; expanded its Help content and added a radio-wave RF
+  glyph to the header link back to the full ATLAS evidence map.
 - Added a compact **Simple Map** link beside the interface text-size controls,
   with a mobile icon treatment, Help Center guidance, and a dedicated guided-tour
   step explaining the simpler map at map.lzmesh.com.

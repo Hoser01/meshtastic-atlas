@@ -3,6 +3,18 @@
 The public LZMesh node map is an ATLAS presentation surface. It reads the
 curated ATLAS map feed and does not collect Meshtastic traffic itself.
 
+## Interface help
+
+The **?** button opens the map guide. Its guided tour is opt-in and walks through
+the live age totals, the RF-icon link to the full ATLAS evidence map, Network
+View search and filters, basemap choices, map controls, provenance legend, node
+details, and LZMesh footer. The tour adapts to the current screen size and skips
+controls that are intentionally hidden on mobile.
+
+This map is the simplified node view. The **ATLAS** header button opens
+`https://atlas.lzmesh.com/` for packet evidence, provenance, observer health,
+timeline replay, and RF coverage analysis.
+
 ## Configuration
 
 Runtime configuration stays outside Git. Supported environment variables are:

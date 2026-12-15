@@ -8,6 +8,17 @@ class PublicMapTests(unittest.TestCase):
     def setUp(self):
         self.client = map_app.app.test_client()
 
+    def test_map_includes_opt_in_tour_and_rf_atlas_link(self):
+        response = self.client.get("/")
+        page = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('id="startTourBtn"', page)
+        self.assertIn('id="tour"', page)
+        self.assertIn('data-tour="atlas-link"', page)
+        self.assertIn('href="https://atlas.lzmesh.com/"', page)
+        self.assertIn('<svg viewBox="0 0 24 24"', page)
+
     @patch.object(map_app, "fetch_atlas_nodes")
     def test_summary_counts_age_windows(self, fetch_nodes):
         fetch_nodes.return_value = {
