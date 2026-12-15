@@ -26,7 +26,8 @@ https://map.lzmesh.com/?nodeID=!4478d329
 
 The lowercase spelling `nodeid` and a decimal node number are also accepted. If
 the node is unknown or has no retained position, the map displays a brief status
-message instead of navigating to an invalid location.
+message instead of navigating to an invalid location. A selected node is brought
+to a close zoom and marked with a prominent pulsing cyan focus ring.
 
 ## Configuration
 

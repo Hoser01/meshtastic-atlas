@@ -28,6 +28,9 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("params.get('nodeid')", page)
         self.assertIn("applyNodeDeepLink", page)
         self.assertIn('id="mapNotice"', page)
+        self.assertIn("focused-node-halo", page)
+        self.assertIn("startFocusPulse", page)
+        self.assertIn("Math.max(map.getZoom(),12)", page)
 
     @patch.object(map_app, "fetch_atlas_nodes")
     def test_summary_counts_age_windows(self, fetch_nodes):
