@@ -9,6 +9,14 @@ channel keys, private addresses, packet payloads, or other secrets.
 The repository version is authoritative. Deployment-specific incident evidence
 and rollback archives stay on the server and are not committed.
 
+## 0.3.59 — 2026-12-15
+
+### MQTT message extraction fix
+
+- Accept decoded MQTT packets marked `via_mqtt=true` for the MQTT companion
+  stream and restrict private extraction to packet topics, allowing PZTG
+  replies to reach the public message projection without noisy parse errors.
+
 ## 0.3.58 — 2026-12-15
 
 ### MQTT message collection

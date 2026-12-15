@@ -171,7 +171,7 @@ def analyze_private_message(
         packet.decoded.CopyFrom(decoded)
     channel_names = {index: name for index, (name, _key) in keys.items() if name.casefold() in approved_names}
     private = extract_private_message_packet(packet, channel_names)
-    if private is None or private["via_mqtt"]:
+    if private is None:
         return None
     gateway_id = envelope.gateway_id or ""
     try:
@@ -290,7 +290,7 @@ class DiagnosticCollector:
                 "error": type(exc).__name__,
             }
         self.stream.write(record)
-        if self.private_writer is not None:
+        if self.private_writer is not None and "/e/" in message.topic:
             try:
                 private = analyze_private_message(bytes(message.payload), self.keys, self.approved_message_channels)
                 if private is not None:
