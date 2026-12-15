@@ -203,7 +203,7 @@ class CaptureRunner:
             event.update(self.decoder.decode(frame.payload))
             if self.private_message_callback is not None:
                 private = extract_private_message(frame.payload, self.config.message_channels or {})
-                if private and not private["via_mqtt"] and private["from_node"] != self.config.local_node_num and (private["rx_rssi"] is not None or private["rx_snr"] is not None):
+                if private and private["from_node"] != self.config.local_node_num and (private["rx_rssi"] is not None or private["rx_snr"] is not None):
                     self.private_message_callback({**private, "observed_at": event["captured_at"], "observer_id": self.config.observer_id, "observer_node_num": self.config.local_node_num})
             summary = event.get("packet_summary")
             if summary:

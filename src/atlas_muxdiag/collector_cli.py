@@ -185,7 +185,7 @@ def main() -> int:
             "observer_node_num": message["observer_node_num"],
             "observer_node_id": f"!{int(message['observer_node_num']):08x}",
             "observed_at": message["observed_at"],
-            "source": "RF_OBSERVED",
+            "source": "MQTT_NETWORK" if message.get("via_mqtt") else "RF_OBSERVED",
             "channel_name": message["channel_name"],
             "channel_index": message["channel_index"],
             "packet_id": message["packet_id"],
