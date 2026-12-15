@@ -59,6 +59,12 @@ def main() -> int:
         "--heartbeat-seconds",
         os.environ.get("ATLAS_HEARTBEAT_SECONDS", "60"),
     ]
+    if os.environ.get("ATLAS_ENABLE_MESSAGES", "").strip().casefold() in {"1", "true", "yes", "on"}:
+        sys.argv.extend([
+            "--enable-messages",
+            "--message-channels",
+            os.environ.get("ATLAS_MESSAGE_CHANNELS", '{"0":"Default","1":"LZMesh","3":"LZRF"}'),
+        ])
     return collector_main()
 
 

@@ -28,25 +28,40 @@ exec_start=$(systemctl cat "$service" | sed -n 's/^ExecStart=//p' | tail -n 1)
 [[ -n "$exec_start" ]] || { echo "no ExecStart found in $service" >&2; exit 1; }
 [[ "$exec_start" == *"atlas-collector"* || "$exec_start" == *"atlas-observer"* || "$exec_start" == *"atlas-muxdiag"* || "$exec_start" == *"atlas-mqttdiag"* ]] || { echo "$service is not an ATLAS message collector" >&2; exit 1; }
 
-if [[ "$exec_start" != *"--enable-messages"* ]]; then
-  spool=$(sed -n 's/.* --spool \([^ ]*\).*/\1/p' <<<"$exec_start")
-  [[ -n "$spool" ]] || { echo "could not find the existing --spool path" >&2; exit 1; }
-  private_spool="${spool%.db}.private.db"
-  dropin_dir="/etc/systemd/system/${service}.d"
-  dropin="${dropin_dir}/public-messages.conf"
+dropin_dir="/etc/systemd/system/${service}.d"
+dropin="${dropin_dir}/public-messages.conf"
+
+if [[ "$exec_start" == *"atlas-observer"* ]]; then
   install -d -m 0755 "$dropin_dir"
-  {
-    echo '[Service]'
-    echo 'ExecStart='
-    if [[ "$exec_start" == *"atlas-mqttdiag"* ]]; then
-      printf "ExecStart=%s --enable-messages --private-spool %s\n" "$exec_start" "$private_spool"
-    else
-      printf "ExecStart=%s --enable-messages --message-channels '%s' --private-spool %s\n" "$exec_start" "$channel_map" "$private_spool"
-    fi
-  } >"$dropin"
-  chmod 0644 "$dropin"
+  if [[ ! -f "$dropin" ]] || ! grep -q '^Environment=ATLAS_ENABLE_MESSAGES=' "$dropin"; then
+    cat >"$dropin" <<EOF
+[Service]
+Environment=ATLAS_ENABLE_MESSAGES=1
+Environment=ATLAS_MESSAGE_CHANNELS=$channel_map
+EOF
+    chmod 0644 "$dropin"
+  else
+    echo "$service already has public messages enabled; leaving its existing drop-in unchanged"
+  fi
 else
-  echo "$service already has --enable-messages; leaving its existing drop-in unchanged"
+  if [[ "$exec_start" != *"--enable-messages"* ]]; then
+    spool=$(sed -n 's/.* --spool \([^ ]*\).*/\1/p' <<<"$exec_start")
+    [[ -n "$spool" ]] || { echo "could not find the existing --spool path" >&2; exit 1; }
+    private_spool="${spool%.db}.private.db"
+    install -d -m 0755 "$dropin_dir"
+    {
+      echo '[Service]'
+      echo 'ExecStart='
+      if [[ "$exec_start" == *"atlas-mqttdiag"* ]]; then
+        printf "ExecStart=%s --enable-messages --private-spool %s\n" "$exec_start" "$private_spool"
+      else
+        printf "ExecStart=%s --enable-messages --message-channels '%s' --private-spool %s\n" "$exec_start" "$channel_map" "$private_spool"
+      fi
+    } >"$dropin"
+    chmod 0644 "$dropin"
+  else
+    echo "$service already has --enable-messages; leaving its existing drop-in unchanged"
+  fi
 fi
 
 systemctl daemon-reload
