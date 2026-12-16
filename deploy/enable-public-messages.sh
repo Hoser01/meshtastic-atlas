@@ -33,9 +33,12 @@ dropin="${dropin_dir}/public-messages.conf"
 
 if [[ "$exec_start" == *"atlas-observer"* ]]; then
   install -d -m 0755 "$dropin_dir"
+  escaped_channel_map=${channel_map//\\/\\\\}
+  escaped_channel_map=${escaped_channel_map//\"/\\\"}
   cat >"$dropin" <<EOF
 [Service]
 Environment=ATLAS_ENABLE_MESSAGES=1
+Environment="ATLAS_MESSAGE_CHANNELS=$escaped_channel_map"
 EOF
   chmod 0644 "$dropin"
 else
