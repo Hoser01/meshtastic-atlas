@@ -1269,19 +1269,22 @@ class AtlasStore:
                 params.extend(node_nums)
             rows = connection.execute(
                 f"""
+                WITH latest AS (
+                    SELECT node_num, observer_id, variant, max(observed_at) AS observed_at
+                    FROM telemetry
+                    WHERE {' AND '.join(conditions)}
+                    GROUP BY node_num, observer_id, variant
+                )
                 SELECT t.node_num, t.observer_id, t.variant, t.observed_at, t.source,
                        je.key AS metric, CAST(je.value AS REAL) AS value
-                FROM telemetry t JOIN json_each(t.metrics) je
-                WHERE {' AND '.join(conditions)}
-                  AND je.key IN ({','.join('?' for _ in registry)})
+                FROM latest
+                JOIN telemetry t ON t.node_num=latest.node_num
+                  AND t.observer_id=latest.observer_id
+                  AND t.variant=latest.variant
+                  AND t.observed_at=latest.observed_at
+                JOIN json_each(t.metrics) je
+                WHERE je.key IN ({','.join('?' for _ in registry)})
                   AND json_type(t.metrics, '$.' || je.key) IN ('integer', 'real')
-                  AND t.event_id = (
-                    SELECT newest.event_id FROM telemetry newest
-                    WHERE newest.node_num=t.node_num AND newest.observer_id=t.observer_id
-                      AND newest.variant=t.variant
-                      AND json_type(newest.metrics, '$.' || je.key) IN ('integer', 'real')
-                    ORDER BY newest.observed_at DESC, newest.event_id DESC LIMIT 1
-                  )
                 ORDER BY t.observer_id, t.node_num, metric
                 """,
                 [*params, *registry.keys()],
