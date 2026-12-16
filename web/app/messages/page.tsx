@@ -5,7 +5,7 @@ import { Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type Reception = { observer_id: string; observed_at: string; source: string; rx_rssi?: number | null; rx_snr?: number | null };
-type Message = { message_id: string; channel_name: string; message_text: string; from_node: number; last_seen: string; receptions: Reception[] };
+type Message = { message_id: string; channel_name: string; message_text: string; from_node: number; from_short_name?: string | null; from_long_name?: string | null; last_seen: string; receptions: Reception[] };
 type Transport = "both" | "rf" | "mqtt";
 const channels = ["Default", "LZMesh", "LZRF"];
 const API = () => (process.env.NEXT_PUBLIC_ATLAS_API_URL || window.location.origin).replace(/\/$/, "");
@@ -14,7 +14,9 @@ const hasSource = (message: Message, source: Transport) => source === "both" || 
 
 function MessageCard({ message, source }: { message: Message; source: Transport }) {
   const receptions = source === "both" ? message.receptions : message.receptions.filter((reception) => reception.source === (source === "rf" ? "RF_OBSERVED" : "MQTT_NETWORK"));
-  return <article className="message-card"><header><span>{new Date(message.last_seen).toLocaleTimeString()}</span><time>{new Date(message.last_seen).toLocaleDateString()}</time></header><p>{message.message_text}</p><footer><span>FROM !{message.from_node.toString(16).padStart(8, "0")}</span><span>{receptions.length} {receptions.length === 1 ? "observation" : "observations"}</span><span>{[...new Set(receptions.map((reception) => reception.source === "RF_OBSERVED" ? "RF" : "MQTT"))].join(" + ")}</span></footer></article>;
+  const shortName = message.from_short_name || "Unnamed";
+  const longName = message.from_long_name || "Long name unavailable";
+  return <article className="message-card"><header><div className="message-sender"><strong>{shortName}</strong><small>{longName}</small></div><div><span>{new Date(message.last_seen).toLocaleTimeString()}</span><time>{new Date(message.last_seen).toLocaleDateString()}</time></div></header><p>{message.message_text}</p><footer><span>FROM !{message.from_node.toString(16).padStart(8, "0")}</span><span>{receptions.length} {receptions.length === 1 ? "observation" : "observations"}</span><span>{[...new Set(receptions.map((reception) => reception.source === "RF_OBSERVED" ? "RF" : "MQTT"))].join(" + ")}</span></footer></article>;
 }
 
 export default function MessagesPage() {

@@ -772,11 +772,16 @@ class AtlasStore:
         if source in {"rf", "mqtt"}:
             source_condition = " AND EXISTS (SELECT 1 FROM channel_message_receptions sr WHERE sr.message_id=m.message_id AND sr.source=?)"
             params.append("RF_OBSERVED" if source == "rf" else "MQTT_NETWORK")
-        params.append(limit)
+        # Fetch a small cushion because the unified view collapses duplicate
+        # packet observations that arrived with conflicting channel labels.
+        params.append(min(limit * 3, 600))
         with self.read_connection() as connection:
             rows = connection.execute(
                 f"""
-                SELECT m.*, (SELECT count(*) FROM channel_message_receptions r WHERE r.message_id=m.message_id) AS reception_count
+                SELECT m.*,
+                       (SELECT count(*) FROM channel_message_receptions r WHERE r.message_id=m.message_id) AS reception_count,
+                       (SELECT short_name FROM node_metadata nm WHERE nm.node_num=m.from_node) AS from_short_name,
+                       (SELECT long_name FROM node_metadata nm WHERE nm.node_num=m.from_node) AS from_long_name
                 FROM channel_messages m WHERE {' AND '.join(conditions)}{source_condition}
                 ORDER BY m.last_seen DESC, m.message_id DESC LIMIT ?
                 """, params
@@ -791,7 +796,33 @@ class AtlasStore:
                 if source in {"rf", "mqtt"}:
                     item["receptions"] = [r for r in item["receptions"] if r["source"] == ("RF_OBSERVED" if source == "rf" else "MQTT_NETWORK")]
                 result.append(item)
-            return result
+            if channel_name:
+                return result[:limit]
+
+            # A packet can be reported by multiple observers with different
+            # local channel labels. Treat packet identity as authoritative for
+            # the unified board and retain every reception on one card.
+            merged: dict[tuple[int, int, int], dict[str, Any]] = {}
+            for item in result:
+                key = (item["packet_id"], item["from_node"], item["to_node"])
+                current = merged.get(key)
+                if current is None:
+                    merged[key] = item
+                    continue
+                preferred = current
+                if current["channel_name"].casefold() == "lzrf" and item["channel_name"].casefold() == "lzmesh":
+                    preferred = item
+                elif current["channel_name"].casefold() not in {"lzmesh", "lzrf"} and item["channel_name"].casefold() == "lzmesh":
+                    preferred = item
+                receptions = {reception["event_id"]: reception for reception in current["receptions"]}
+                receptions.update({reception["event_id"]: reception for reception in item["receptions"]})
+                preferred["receptions"] = sorted(receptions.values(), key=lambda reception: reception["observed_at"])
+                preferred["reception_count"] = len(preferred["receptions"])
+                preferred["first_seen"] = min(current["first_seen"], item["first_seen"])
+                preferred["last_seen"] = max(current["last_seen"], item["last_seen"])
+                preferred["updated_at"] = max(current["updated_at"], item["updated_at"])
+                merged[key] = preferred
+            return sorted(merged.values(), key=lambda item: (item["last_seen"], item["message_id"]), reverse=True)[:limit]
 
     def message_receptions(self, message_id: str) -> list[dict[str, Any]]:
         allowed = {item.strip().casefold() for item in os.environ.get("ATLAS_PUBLIC_MESSAGE_CHANNELS", "Default,LZMesh,LZRF").split(",") if item.strip()}
