@@ -1271,7 +1271,7 @@ class AtlasStore:
                 f"""
                 WITH latest AS (
                     SELECT node_num, observer_id, variant, max(observed_at) AS observed_at
-                    FROM telemetry
+                    FROM telemetry t
                     WHERE {' AND '.join(conditions)}
                     GROUP BY node_num, observer_id, variant
                 )
