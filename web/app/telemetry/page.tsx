@@ -24,13 +24,14 @@ function Chart({ points }: { points: Point[] }) {
       chart = init(ref.current, undefined, { renderer: "canvas" });
       const groups = [...new Set(points.map((p) => `${p.observer_id} · ${p.node_num}`))];
       const option: EChartsOption = {
-        backgroundColor: "transparent", animation: false,
-        tooltip: { trigger: "axis" }, legend: { textStyle: { color: "#a2b1b5" } },
-        grid: { left: 54, right: 24, top: 42, bottom: 58 },
-        xAxis: { type: "time", axisLabel: { color: "#71858a" }, axisLine: { lineStyle: { color: "#26343a" } } },
-        yAxis: { type: "value", name: points[0]?.unit || "", nameTextStyle: { color: "#71858a" }, axisLabel: { color: "#71858a" }, splitLine: { lineStyle: { color: "#18242a" } } },
-        dataZoom: [{ type: "inside" }, { type: "slider", height: 14, bottom: 8, borderColor: "#26343a", textStyle: { color: "#71858a" } }],
-        series: groups.map((group, index) => ({ name: group, type: "line", connectNulls: false, showSymbol: false, itemStyle: { color: colors[index % colors.length] }, data: points.filter((p) => `${p.observer_id} · ${p.node_num}` === group).map((p) => [p.bucket_start_ms, p.avg]) })),
+        backgroundColor: "transparent", animation: false, color: colors,
+        tooltip: { trigger: "axis", axisPointer: { type: "cross", label: { backgroundColor: "#26343a" } }, backgroundColor: "#071015", borderColor: "#45e06f88", textStyle: { color: "#d5eee5" }, valueFormatter: (value) => `${Number(value).toFixed(2)} ${points[0]?.unit || ""}` },
+        legend: { type: "scroll", top: 2, left: 8, right: 8, icon: "roundRect", itemWidth: 14, itemHeight: 3, textStyle: { color: "#a2b1b5", fontSize: 10 } },
+        grid: { left: 58, right: 20, top: groups.length > 1 ? 40 : 24, bottom: 52 },
+        xAxis: { type: "time", boundaryGap: false, axisLabel: { color: "#71858a", hideOverlap: true }, axisPointer: { snap: true }, axisLine: { lineStyle: { color: "#26343a" } }, splitLine: { show: false } },
+        yAxis: { type: "value", name: points[0]?.unit || "", nameLocation: "middle", nameGap: 38, nameTextStyle: { color: "#71858a" }, axisLabel: { color: "#71858a", formatter: (value) => Number(value).toFixed(1) }, splitLine: { lineStyle: { color: "#18242a", type: "dashed" } } },
+        dataZoom: [{ type: "inside", filterMode: "none" }, { type: "slider", start: 0, end: 100, height: 12, bottom: 8, borderColor: "#26343a", fillerColor: "#45e06f22", handleStyle: { color: "#45e06f" }, textStyle: { color: "#71858a" } }],
+        series: groups.map((group, index) => ({ name: group, type: "line", smooth: 0.25, connectNulls: false, showSymbol: false, symbol: "circle", emphasis: { focus: "series", lineStyle: { width: 3 } }, lineStyle: { width: 2, color: colors[index % colors.length] }, areaStyle: { color: colors[index % colors.length], opacity: 0.035 }, itemStyle: { color: colors[index % colors.length] }, data: points.filter((p) => `${p.observer_id} · ${p.node_num}` === group).map((p) => [p.bucket_start_ms, p.avg]) })),
       };
       chart.setOption(option);
       const resize = () => chart?.resize(); window.addEventListener("resize", resize);
