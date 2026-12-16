@@ -33,16 +33,11 @@ dropin="${dropin_dir}/public-messages.conf"
 
 if [[ "$exec_start" == *"atlas-observer"* ]]; then
   install -d -m 0755 "$dropin_dir"
-  if [[ ! -f "$dropin" ]] || ! grep -q '^Environment=ATLAS_ENABLE_MESSAGES=' "$dropin"; then
-    cat >"$dropin" <<EOF
+  cat >"$dropin" <<EOF
 [Service]
 Environment=ATLAS_ENABLE_MESSAGES=1
-Environment=ATLAS_MESSAGE_CHANNELS=$channel_map
 EOF
-    chmod 0644 "$dropin"
-  else
-    echo "$service already has public messages enabled; leaving its existing drop-in unchanged"
-  fi
+  chmod 0644 "$dropin"
 else
   if [[ "$exec_start" != *"--enable-messages"* ]]; then
     spool=$(sed -n 's/.* --spool \([^ ]*\).*/\1/p' <<<"$exec_start")
