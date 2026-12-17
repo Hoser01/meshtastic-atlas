@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map collector diamonds
+
+- Decision — collectors should remain visually distinct from nodes while using
+  the same age semantics as node dots.
+- Changed — replaced collector circles with age-colored diamond symbols and a
+  dark halo/outline; collector labels remain orange and popup values wrap.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map popup value wrapping
 
 - Decision — collector popup values must stay inside their metric cells at

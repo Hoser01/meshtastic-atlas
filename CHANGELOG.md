@@ -15,6 +15,8 @@ and rollback archives stay on the server and are not committed.
 
 - Fixed long collector popup values, including last-observed timestamps, so
   they wrap inside their metric cells instead of extending beyond the popup.
+- Changed collectors to age-colored diamond symbols so they remain distinct
+  from circular node dots while conveying collector freshness.
 
 ### Simple Map collector popup contrast
 
