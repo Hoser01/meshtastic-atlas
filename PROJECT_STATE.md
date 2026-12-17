@@ -6,8 +6,20 @@
   the same age semantics as node dots.
 - Changed — replaced collector circles with age-colored diamond symbols and a
   dark halo/outline; collector labels remain orange and popup values wrap.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T183423Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained the
+  age-colored diamond, popup wrapping, and collector styling markers.
+- Release evidence — commit `922aa9e` is pushed to `codex/ui-scale-140` and
+  the collector diamond and popup fixes are live at `https://map.lzmesh.com/`.
+- Next — review collector diamonds and popup values in both themes during
+  normal browser use; obtain host authorization for a service restart if one
+  becomes necessary.
 
 2026-12-17 · Simple Map popup value wrapping
 
