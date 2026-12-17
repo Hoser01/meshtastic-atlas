@@ -11,6 +11,12 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map refresh and cursor contrast
+
+- Applied the saved theme to native controls on first paint, used dark readable
+  node labels in light mode, and replaced the low-contrast white hand cursor
+  with a visible map crosshair.
+
 ### Simple Map label contrast
 
 - Made MapLibre node label plates and text halos follow the selected theme so

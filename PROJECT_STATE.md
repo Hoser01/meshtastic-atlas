@@ -1,5 +1,16 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map refresh and cursor contrast follow-up
+
+- Decision — saved light mode must cover native controls and MapLibre label
+  colors, and map interaction feedback must remain visible on light basemaps.
+- Changed — applied `color-scheme` during pre-paint and theme updates, changed
+  light-mode node labels to a dark readable color, and replaced the white hand
+  cursor with a map crosshair.
+- Validation — inline map JavaScript syntax and `git diff --check` pending;
+  no deployment yet.
+- Next — commit, push, deploy, and verify the public map and service health.
+
 2026-12-17 · Simple Map label contrast follow-up
 
 - Decision — Simple Map node labels should use the same quiet, solid label

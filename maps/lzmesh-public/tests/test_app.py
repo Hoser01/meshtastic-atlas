@@ -33,6 +33,9 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("setBaseMap(next)", page)
         self.assertIn("updateLabelTheme(light)", page)
         self.assertIn("[248,251,250,240]", page)
+        self.assertIn("style.colorScheme=next", page)
+        self.assertIn("text-color',light?'#17343b':['get','source_color']", page)
+        self.assertIn("style.cursor='crosshair'", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")
