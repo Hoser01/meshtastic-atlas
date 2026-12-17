@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map collector timestamp layout
+
+- Decision — collector timestamps must remain fully inside the popup at narrow
+  viewport widths.
+- Changed — rendered collector last-observed date and time on separate lines
+  inside the metric cell.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map collector diamonds
 
 - Decision — collectors should remain visually distinct from nodes while using

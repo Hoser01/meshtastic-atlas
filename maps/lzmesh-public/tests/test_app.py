@@ -55,6 +55,7 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("className:'collector-popup'", page)
         self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,1fr)", page)
         self.assertIn("overflow-wrap:anywhere", page)
+        self.assertIn("lastSeenText=lastSeen&&!Number.isNaN(lastSeen.getTime())?`${esc(lastSeen.toLocaleDateString())}<br>${esc(lastSeen.toLocaleTimeString())}`:'—'", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")
