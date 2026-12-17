@@ -67,5 +67,6 @@
 
 - Decision — highlighted tour targets must remain clear in both themes, and node-list names should use the same compact visual hierarchy as the other navigation labels.
 - Changed — reduced node-list name sizing, added light hover/selected states, corrected Help Center card/navigation/FAQ/trust surfaces, and removed the light-mode full-screen tour background so only the surrounding mask is shaded.
-- Validation — `npm run build` and `git diff --check` passed. This correction is ready for commit and deployment.
-- Next — verify the guided tour, Help Center, and node hover states in both themes after go-live.
+- Validation — `npm run build` and `git diff --check` passed. The restricted deployment wrapper built and restarted the installed web service; its immediate Cloudflare probe saw the expected transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200.
+- Release evidence — commit `7e2bc25` is pushed to `codex/ui-scale-140` and is live on `atlas.lzmesh.com`. No collector, broker, bridge, device, or radio access performed.
+- Next — verify the guided tour, Help Center, and node hover states in both themes during normal use.
