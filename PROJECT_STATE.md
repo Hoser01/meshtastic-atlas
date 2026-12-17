@@ -6,8 +6,19 @@
   Atlas, without a black shadow, outline, or label plate.
 - Changed — removed the MapLibre node-label plate and text halo while retaining
   theme-aware label colors and hover tooltips for short and long names.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T175846Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained the plain
+  label marker without the old label-plate marker.
+- Release evidence — commit `e537842` is pushed to `codex/ui-scale-140` and
+  the plain node-label fix is live at `https://map.lzmesh.com/`.
+- Next — review node labels in both themes during normal browser use; obtain
+  host authorization for a service restart if one becomes necessary.
 
 2026-12-17 · Simple Map refresh and node hover follow-up
 
