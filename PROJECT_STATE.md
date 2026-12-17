@@ -5,8 +5,16 @@
 - Decision — the legend should use the same diamond shape for collectors as the
   map marker.
 - Changed — added a rotated-square collector marker style to the legend.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — `git diff --check` and inline JavaScript syntax passed. Commit
+  `63d8365` pushed to `origin/codex/ui-scale-140`. Deployed to
+  `/opt/atlas/maps/lzmesh-public` with rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T192209Z.tar.gz`; deployed and
+  source `new.html` hashes match. Public `https://map.lzmesh.com/` returned
+  HTTP 200 and included the collector legend class and diamond style. Health
+  returned `status: ok`. Service restart remained denied by interactive
+  authentication, but the active template-serving process picked up the
+  synchronized template.
+- Next — none for this change; the collector legend now uses a diamond marker.
 
 2026-12-17 · Simple Map node-list name tooltips
 
