@@ -23,3 +23,25 @@
 - Validation — `npm run build` and `git diff --check` passed. `npm run lint` still reports the repository's existing React hook/purity errors (including pre-existing lines in `web/app/page.tsx` and other pages); no new warning specific to the slider was reported beyond the existing page diagnostics.
 - Release evidence — not deployed; production remains on the previously recorded revision until go-live is explicitly requested.
 - Next — review the slider and expanded panel at narrow/mobile and desktop widths, then deploy only after approval.
+
+2026-12-17 · Provenance density, node names, and theme
+
+- Decision — keep provenance rows compact at narrow widths, expose complete node names through native hover tooltips, and make light mode a persisted interface preference with a matching light Carto basemap.
+- Changed — provenance titles and descriptions now stay on one ellipsized line, node list buttons expose the complete short/long name in `title` and accessible labeling, and the header theme control switches shell colors plus the raster basemap.
+- Validation — `npm run build` and `git diff --check` passed. Build retained only the existing large-chunk and route-classification notices.
+- Release evidence — not deployed; the prior production revision remains live until this follow-up is committed, pushed, and deployed.
+- Next — commit and push after review, then use an approved deployment wrapper or manually run the deployment commands on `w0wcsrv`.
+
+2026-12-17 · Light-mode contrast follow-up
+
+- Decision — keep the light basemap and correct remaining hard-coded dark-theme text/surfaces so header, footer, evidence, dialogs, and controls remain readable; use native tooltips for truncated provenance labels.
+- Changed — light-mode contrast overrides now cover the ATLAS wordmark, header metrics, footer copy/links, node evidence cards, provenance callouts, help, and legend surfaces. Provenance buttons expose their complete label and description in `title` attributes.
+- Validation — the live endpoint recovered to HTTP 200 after the reported deployment-time 502; the 502 was observed during the service restart probe and was not treated as successful deployment evidence. Follow-up changes are not deployed.
+- Next — run `npm run build`, commit/push this follow-up, then deploy with `/usr/local/sbin/atlas-deploy` and verify a post-restart HTTP 200 after a short readiness wait.
+
+2026-12-17 · Packet evidence navigation
+
+- Decision — selecting packet activity should open a focused evidence popout so users can browse the current node's packet history without repeatedly reopening rows.
+- Changed — packet evidence now has FIRST/PREV/NEXT/LAST controls, retains the follow-on-map action, marks the activity section for the guided tour, and updates Help Center guidance for packet browsing, text scaling, and theme switching.
+- Validation — pending final build and production deployment.
+- Next — commit, push, deploy with the restricted wrapper, and verify the live endpoint after service readiness.

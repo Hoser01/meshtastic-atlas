@@ -23,6 +23,8 @@ import {
   Search,
   Signal,
   SlidersHorizontal,
+  Moon,
+  Sun,
   X,
   Zap,
 } from "lucide-react";
@@ -72,6 +74,7 @@ const UI_SCALE_MAX = 1.3;
 const UI_SCALE_BASE = 1.4;
 const UI_SCALE_STORAGE_KEY = "atlas-ui-scale-v2";
 const LEGACY_UI_SCALE_STORAGE_KEY = "atlas-ui-scale";
+const THEME_STORAGE_KEY = "atlas-theme";
 
 type ApiNode = {
   node_num: number;
@@ -454,6 +457,7 @@ export default function Home() {
   const [tourOpen, setTourOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
   const [uiScale, setUiScale] = useState(UI_SCALE_DEFAULT);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [apiHealthy, setApiHealthy] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -468,6 +472,8 @@ export default function Home() {
   };
   useEffect(() => {
     setHydratedAt(Date.now());
+    const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (storedTheme === "light" || storedTheme === "dark") setTheme(storedTheme);
     const stored = Number(window.localStorage.getItem(UI_SCALE_STORAGE_KEY));
     if (Number.isFinite(stored) && stored >= UI_SCALE_MIN && stored <= UI_SCALE_MAX) {
       setUiScale(stored);
@@ -480,6 +486,10 @@ export default function Home() {
       window.localStorage.setItem(UI_SCALE_STORAGE_KEY, String(migrated));
     }
   }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
   const observerNodes: MeshNode[] = observers
     .filter((observer) => observer.latitude !== undefined && observer.longitude !== undefined)
     .map((observer) => {
@@ -731,6 +741,19 @@ export default function Home() {
       if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mapReady || !map.current) return;
+    const source = map.current.getSource("dark") as { setTiles?: (tiles: string[]) => void } | undefined;
+    if (!source?.setTiles) return;
+    const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY;
+    const cartoQuery = cartoKey ? `?key=${encodeURIComponent(cartoKey)}` : "";
+    const tiles = theme === "light"
+      ? [`https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png${cartoQuery}`, `https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png${cartoQuery}`]
+      : [`https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png${cartoQuery}`, `https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png${cartoQuery}`];
+    source.setTiles(tiles);
+    map.current.redraw();
+  }, [mapReady, theme]);
 
   useEffect(() => {
     if (!showHeatmap && !showCoverage) return;
@@ -1711,6 +1734,7 @@ export default function Home() {
     setUiScale(next);
     window.localStorage.setItem(UI_SCALE_STORAGE_KEY, String(next));
   };
+  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
   const showTourNodeEvidence = () => {
     const candidate = nodeSummaries.find((node) => node.positioned && node.latitude !== null && node.longitude !== null && !isInvalidZeroPosition(node.longitude, node.latitude));
     if (candidate) selectNodeSummary(candidate);
@@ -1719,6 +1743,15 @@ export default function Home() {
     if (nodeNum === undefined) return observerNodes[0]?.label ?? observers[0]?.observer_id ?? "OBSERVER";
     const id = `!${(nodeNum >>> 0).toString(16).padStart(8, "0")}`;
     return liveNodes.find((node) => node.id === id)?.label ?? id.toUpperCase();
+  };
+  const selectedActivityIndex = selectedActivity ? selectedNodeActivity.findIndex((item) => item.event_id === selectedActivity.event_id) : -1;
+  const showActivityAt = (index: number) => {
+    const item = selectedNodeActivity[index];
+    if (item) setSelectedActivity(item);
+  };
+  const moveActivity = (offset: number) => {
+    if (selectedActivityIndex < 0) return;
+    showActivityAt(Math.min(selectedNodeActivity.length - 1, Math.max(0, selectedActivityIndex + offset)));
   };
   const selectedPositionAgeMinutes = selectedNode?.position_observed_at
     ? Math.max(0, Math.floor((Date.now() - new Date(selectedNode.position_observed_at).getTime()) / 60_000))
@@ -1770,6 +1803,7 @@ export default function Home() {
         </div>
         <div className="top-actions">
           <label className="text-scale-control" aria-label="Interface text size"><span>TEXT</span><input type="range" min={UI_SCALE_MIN * 100} max={UI_SCALE_MAX * 100} step="5" value={Math.round(uiScale * 100)} onChange={(event) => updateUiScale(Number(event.target.value))} aria-label="Interface text size" /><output>{Math.round(uiScale * 100)}%</output></label>
+          <button className="icon-button theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
           <a className="simple-map-link" data-tour="simple-map" href="https://map.lzmesh.com/" aria-label="Open the LZMesh Simple Map" title="Open the LZMesh Simple Map"><MapIcon size={15} /><span>Simple Map</span></a>
           <button className="icon-button" data-tour="observer-control" aria-label="Observer health" title="Observers" onClick={() => { setLegendOpen(false); setHelpOpen(false); setObserversOpen(true); }}><RadioTower size={18} /></button>
           <button className="icon-button" aria-label="Help" onClick={() => { setLegendOpen(false); setHelpOpen(true); }}><CircleHelp size={18} /></button>
@@ -1820,9 +1854,9 @@ export default function Home() {
           <label className="search-box"><Search size={15} /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") selectSearchResult(); }} placeholder="Find node or ID…" /><kbd>↵</kbd></label>
           <details ref={provenancePanel} className="network-controls provenance-controls">
             <summary>PROVENANCE <SlidersHorizontal size={12} /></summary>
-            <button className={`filter-row provenance-row ${showRf ? "active" : ""}`} onClick={() => setShowRf(!showRf)}><span className="filter-icon rf"><Signal size={14} /></span><span><strong>RF observed</strong><small>Direct ATLAS collector reception</small></span><span className="provenance-count"><b>{nodeSummaries.filter((node) => node.rf_observations > 0).length}</b><small>NODES</small><b>{quality?.rf_unique_packets ?? 0}</b><small>PACKETS</small></span>{showRf ? <Eye size={14} /> : <EyeOff size={14} />}</button>
-            <button className={`filter-row provenance-row ${showRemoteRf ? "active" : ""}`} onClick={() => setShowRemoteRf(!showRemoteRf)}><span className="filter-icon remote-rf"><Radio size={14} /></span><span><strong>Remote gateway RF</strong><small>Trusted gateway report · 24H map life</small></span><span className="provenance-count"><b>{nodeSummaries.filter((node) => node.remote_rf_observations > 0).length}</b><small>NODES</small></span>{showRemoteRf ? <Eye size={14} /> : <EyeOff size={14} />}</button>
-            <button className={`filter-row provenance-row ${showMqtt ? "active" : ""}`} onClick={() => setShowMqtt(!showMqtt)}><span className="filter-icon mqtt"><Zap size={14} /></span><span><strong>MQTT network</strong><small>Broker-forwarded traffic</small></span><span className="provenance-count"><b>{nodeSummaries.filter((node) => node.mqtt_observations > 0).length}</b><small>NODES</small><b>{quality?.mqtt_unique_packets ?? 0}</b><small>PACKETS</small></span>{showMqtt ? <Eye size={14} /> : <EyeOff size={14} />}</button>
+            <button className={`filter-row provenance-row ${showRf ? "active" : ""}`} onClick={() => setShowRf(!showRf)} title="RF observed — Direct ATLAS collector reception"><span className="filter-icon rf"><Signal size={14} /></span><span><strong>RF observed</strong><small>Direct ATLAS collector reception</small></span><span className="provenance-count"><b>{nodeSummaries.filter((node) => node.rf_observations > 0).length}</b><small>NODES</small><b>{quality?.rf_unique_packets ?? 0}</b><small>PACKETS</small></span>{showRf ? <Eye size={14} /> : <EyeOff size={14} />}</button>
+            <button className={`filter-row provenance-row ${showRemoteRf ? "active" : ""}`} onClick={() => setShowRemoteRf(!showRemoteRf)} title="Remote gateway RF — Trusted gateway report · 24H map life"><span className="filter-icon remote-rf"><Radio size={14} /></span><span><strong>Remote gateway RF</strong><small>Trusted gateway report · 24H map life</small></span><span className="provenance-count"><b>{nodeSummaries.filter((node) => node.remote_rf_observations > 0).length}</b><small>NODES</small></span>{showRemoteRf ? <Eye size={14} /> : <EyeOff size={14} />}</button>
+            <button className={`filter-row provenance-row ${showMqtt ? "active" : ""}`} onClick={() => setShowMqtt(!showMqtt)} title="MQTT network — Broker-forwarded traffic"><span className="filter-icon mqtt"><Zap size={14} /></span><span><strong>MQTT network</strong><small>Broker-forwarded traffic</small></span><span className="provenance-count"><b>{nodeSummaries.filter((node) => node.mqtt_observations > 0).length}</b><small>NODES</small><b>{quality?.mqtt_unique_packets ?? 0}</b><small>PACKETS</small></span>{showMqtt ? <Eye size={14} /> : <EyeOff size={14} />}</button>
           </details>
           <details ref={layersPanel} className="network-controls" data-tour="layers">
             <summary>MAP LAYERS <Layers3 size={12} /></summary>
@@ -1842,7 +1876,8 @@ export default function Home() {
             </div>}
             {!nodeListLoading && filteredNodeSummaries.map((node) => {
               const id = `!${(node.node_num >>> 0).toString(16).padStart(8, "0")}`;
-              return <button key={node.node_num} className={`network-node-row ${selectedNode?.node_num === node.node_num ? "selected" : ""}`} onClick={() => selectNodeSummary(node)}>
+              const fullName = node.short_name && node.long_name ? `[${node.short_name}] ${node.long_name}` : node.long_name || node.short_name || id.toUpperCase();
+              return <button key={node.node_num} className={`network-node-row ${selectedNode?.node_num === node.node_num ? "selected" : ""}`} onClick={() => selectNodeSummary(node)} title={fullName} aria-label={`Select node ${fullName}`}>
                 <i className={`node-source ${node.display_provenance === "RF_OBSERVED" ? "rf" : node.display_provenance === "REMOTE_GATEWAY_RF" ? "remote-rf" : node.display_provenance === "MQTT_NETWORK" ? "mqtt" : "other"}`} />
                 <span className="network-node-copy"><strong>{summaryLabel(node)}</strong><small>{id.toUpperCase()} · {node.positioned ? "POSITIONED" : "NO POSITION"}</small></span>
                 <time>{relativeAge(node.last_heard)}</time>
@@ -1940,7 +1975,7 @@ export default function Home() {
               </div>)}
             </div>}
             {selectedActivity && <div className="packet-evidence-card">
-              <button onClick={() => setSelectedActivity(null)}><X size={12} /> PACKET EVIDENCE</button>
+              <div className="packet-evidence-heading"><button className="packet-evidence-close" onClick={() => setSelectedActivity(null)}><X size={12} /> PACKET EVIDENCE</button><nav className="packet-evidence-nav" aria-label="Packet evidence navigation"><button onClick={() => showActivityAt(0)} disabled={selectedActivityIndex <= 0} title="First packet">FIRST</button><button onClick={() => moveActivity(-1)} disabled={selectedActivityIndex <= 0} title="Previous packet">PREV</button><span>{selectedActivityIndex + 1} / {selectedNodeActivity.length}</span><button onClick={() => moveActivity(1)} disabled={selectedActivityIndex < 0 || selectedActivityIndex >= selectedNodeActivity.length - 1} title="Next packet">NEXT</button><button onClick={() => showActivityAt(selectedNodeActivity.length - 1)} disabled={selectedActivityIndex < 0 || selectedActivityIndex >= selectedNodeActivity.length - 1} title="Last packet">LAST</button></nav></div>
               <div className="evidence-grid">
                 <span><small>DIRECTION</small><strong>{selectedActivity.node_direction?.toUpperCase() ?? "—"}</strong></span>
                 <span><small>PACKET TYPE</small><strong>{selectedActivity.portnum?.replace("_APP", "") ?? "UNKNOWN"}</strong></span>
@@ -1957,7 +1992,7 @@ export default function Home() {
               {selectedActivity.packet_id !== undefined && selectedActivity.from_node !== undefined && <button className="follow-packet-button" onClick={() => followLogicalPacket({ sender: selectedActivity.from_node!, packet_id: selectedActivity.packet_id! } as LogicalPacket)}><Crosshair size={12} /> FOLLOW PACKET ON MAP</button>}
               {selectedActivity.evidence?.map((item) => <p key={item}>• {item}</p>)}
             </div>}
-            <div className="node-activity-heading"><span>PACKET ACTIVITY</span><strong>{selectedNodeActivity.length}</strong></div>
+            <div className="node-activity-heading" data-tour="activity"><span>PACKET ACTIVITY</span><strong>{selectedNodeActivity.length}</strong></div>
             <div className="node-activity-list">
               {selectedNodeActivity.map((item) => <button key={`${item.event_id}:${item.observer_id ?? ""}`} className={selectedActivity?.event_id === item.event_id ? "selected" : ""} onClick={() => setSelectedActivity(item)}>
                 <time>{new Date(item.observed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>

@@ -23,8 +23,10 @@ const faqs = [
   ["Return to the LZMesh region", "Press the crosshair button. It frames Joplin, Springfield, and Fayetteville. ATLAS will not force you back after you manually move the map."],
   ["Show only direct ATLAS reception", "Open Provenance and leave RF observed enabled. Turn off Remote gateway RF and MQTT network."],
   ["See recent packet movement", "Enable Live Packet Paths under Map Layers. Lines and moving dots appear only when both required endpoints have usable positions, and they expire quickly."],
+  ["Inspect packet evidence", "Select a packet from Packet activity. Its evidence opens in a popout with FIRST, PREV, NEXT, and LAST controls so you can move through the node's packet history without reopening each row."],
   ["Follow a packet", "Open a packet from Packet activity, then choose Follow Packet. ATLAS highlights the known sender, destination, observer, and any explicit traceroute segments."],
-  ["Make text easier to read", "Use the − and + in the title bar. This changes interface text and panels without changing the map zoom."],
+  ["Make text easier to read", "Use the TEXT slider in the title bar. It changes interface text and panels without changing the map zoom; 100% keeps the standard ATLAS size."],
+  ["Switch map theme", "Use the moon or sun button in the title bar to switch between dark and light interface themes. The Carto basemap changes with it."],
   ["Open the simpler LZMesh map", "Select Simple Map beside the text-size controls. It opens map.lzmesh.com for a cleaner, traditional node-map view without ATLAS evidence and analysis tools."],
   ["Tell whether a node is live", "Brightness and glow follow recent packet activity. Position age is shown separately in Node Evidence; an old position does not automatically mean the node is active."],
   ["Use the heatmaps", "RF Reachability summarizes observed ability to reach collectors, weighted by hops. Activity Heatmap shows where recent packets concentrate. Neither one is a terrain prediction."],
@@ -70,7 +72,7 @@ export function HelpCenter({ onClose, onStartTour, legend }: { onClose: () => vo
           <h3>WHAT ATLAS IS</h3>
           <div className="help-copy"><p>ATLAS is a live evidence map for LZMesh. It combines observations from read-only radio collectors and Meshtastic MQTT, then keeps the provenance of every observation.</p><Plain>It shows where nodes are and what the mesh has recently seen—while telling you how ATLAS learned each fact.</Plain></div>
           <h3>THREE THINGS TO TRY</h3>
-          <div className="help-cards"><span><Search size={16} /><b>Find a node</b><small>Search by name or !node ID, then select it.</small></span><span><Layers3 size={16} /><b>Choose a layer</b><small>Turn packet paths or either heatmap on and off.</small></span><span><List size={16} /><b>Inspect activity</b><small>Select a recent packet to see its evidence.</small></span></div>
+          <div className="help-cards"><span><Search size={16} /><b>Find a node</b><small>Search by name or !node ID, then select it.</small></span><span><Layers3 size={16} /><b>Choose a layer</b><small>Turn packet paths or either heatmap on and off.</small></span><span><List size={16} /><b>Inspect activity</b><small>Select a recent packet to open navigable evidence.</small></span></div>
           <h3>LIVE, REPLAY, AND PAUSED</h3>
           <div className="help-copy"><p><b>LIVE</b> uses a pulsing red dot with green text. <b>REPLAY</b> is purple and appears whenever a timeline minute is selected. <b>PAUSED</b> is yellow. The status indicator is also a button: click it at any time to clear replay and return to live activity.</p><Plain>Red pulse means you are watching now. Purple means you are looking back. Yellow means updates are paused. Click the label to get back to now.</Plain></div>
           <div className="help-caution"><b>REMEMBER</b><p>ATLAS reports evidence, not certainty it does not possess. Missing animation does not mean missing traffic; an endpoint may simply lack a usable position.</p></div>
@@ -137,7 +139,7 @@ const tourSteps: TourStep[] = [
   { target: "[data-tour='layers']", title: "Map layers", text: "Layers has been opened for you. Toggle nodes, Predicted RF Coverage and its yellow opportunity stars, RF Reachability, recent Activity Heatmap, or Live Packet Paths. These overlays answer different questions and can be combined.", opensLayers: true },
   { target: "[data-tour='quality']", title: "Data quality", text: "Open this strip to inspect unique packets, repeats, decrypt success, gateways, and data warnings." },
   { target: "[data-tour='node-evidence']", title: "Node Evidence", text: "ATLAS selected a real positioned node for this example. This panel separates last RF activity from any activity, shows signal readings and position age, keeps known identity and hardware details, lists observers that directly heard it, and provides its recent packet history.", opensNode: true },
-  { target: "[data-tour='activity']", title: "Packet activity", text: "Select a recent event to see the packet evidence and follow known endpoints on the map." },
+  { target: "[data-tour='activity']", title: "Packet activity", text: "Select a recent event to pop open its packet evidence. Use FIRST, PREV, NEXT, and LAST to browse the node's packet history, or follow known endpoints on the map." },
   { target: "[data-tour='timeline']", title: "Recent history", text: "Each bar is one minute. Select a bin to start its replay immediately. The play button pauses or resumes it. Press NOW—or click the purple REPLAY indicator—to return to live activity." },
   { target: "[data-tour='footer']", title: "LZMesh links", text: "The LZMesh badge returns to the main community website. The copyright identifies ATLAS as an LZMesh project, and desktop links open the community channels." },
 ];

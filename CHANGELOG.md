@@ -52,6 +52,9 @@ and rollback archives stay on the server and are not committed.
 
 - Changed the interface text-size control to a 70–130% slider whose 100% setting preserves the existing 140% rendering scale, with legacy preferences migrated automatically.
 - Reduced provenance and map-layer titles to a 9px base and moved overflow handling to the network panel so larger text remains accessible without clipped nested scroll areas.
+- Compacted provenance rows with ellipsized descriptions, added full-name hover tooltips to network nodes, and added a persisted dark/light theme toggle that switches the Carto basemap with the interface.
+- Improved light-mode contrast across the header, statistics, footer, evidence cards, dialogs, and controls; provenance rows now expose their full label and description through hover tooltips.
+- Added a packet-evidence popout with first, previous, next, and last navigation through the selected node's packet activity, and updated Help Center FAQs and guided-tour copy for the workflow, text slider, and theme toggle.
 - Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase
   `nodeid` and decimal IDs also accepted); the map selects the node, opens its
   details, chooses its age window, and moves to its retained position, with
