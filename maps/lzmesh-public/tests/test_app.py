@@ -47,6 +47,9 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("circle-color',light?'rgba(40,120,184,.72)':'#17242a'", page)
         self.assertIn("text-color',light?'#ffffff':'#e8f0f1'", page)
         self.assertIn("const initializeMapLayers=()=>{addDataLayers();setBaseMap(document.documentElement.dataset.theme||'dark')}", page)
+        self.assertIn("circle-color':'#ff7a1a','circle-radius':6,'circle-stroke-color':'#071116','circle-stroke-width':1", page)
+        self.assertIn("circle-color':'#fff1e6','circle-radius':1.5", page)
+        self.assertIn("text-color',light?'#b45309':'#ff9a4d'", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")

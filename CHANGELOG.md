@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map collector markers
+
+- Reduced collector marker size, removed the heavy appearance, and made
+  collectors orange with a dark outline, pale center, and distinct labels.
+
 ### Simple Map Atlas node markers
 
 - Matched simple-map node dot sizing to Atlas activity markers, including a

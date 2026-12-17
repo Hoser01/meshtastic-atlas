@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map collector markers
+
+- Decision — collectors should read as infrastructure markers without
+  competing with circular, age-colored node dots.
+- Changed — reduced collectors to small orange markers with a 1px dark outline,
+  pale center, no glow, and orange theme-aware labels.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map Atlas node markers
 
 - Decision — simple-map node markers should match Atlas sizing and retain a
