@@ -15,6 +15,8 @@ and rollback archives stay on the server and are not committed.
 
 - Made light-mode node marker outlines and selected-node rings use the same
   age colors as the time dots, while preserving the existing dark-mode styling.
+- Made light-mode node labels use those same age colors instead of the
+  provenance light-blue label color.
 
 ### Simple Map plain node labels
 

@@ -5,8 +5,8 @@
 - Decision — light-mode node markers should use the age/time palette rather
   than the default light-blue outline.
 - Changed — light-mode node outlines and selected-node rings now follow the
-  green, amber, red, and gray age colors used by the map dots; dark mode is
-  unchanged.
+  green, amber, red, and gray age colors used by the map dots. Node labels
+  follow that same age color in light mode; dark mode is unchanged.
 - Validation — inline map JavaScript syntax and `git diff --check` passed. The
   documented Python environment remains inaccessible from this session. The
   map subtree was synced after creating rollback archive

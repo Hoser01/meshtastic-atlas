@@ -36,7 +36,7 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("circle-stroke-color',light?['get','age_color']:'#071014'", page)
         self.assertIn("circle-stroke-color',light?['get','color']:'#70d6ff'", page)
         self.assertIn("style.colorScheme=next", page)
-        self.assertIn("text-color',light?'#17343b':['get','source_color']", page)
+        self.assertIn("text-color',light?['get','age_color']:['get','source_color']", page)
         self.assertIn("style.cursor='crosshair'", page)
         self.assertIn("initialTheme=document.documentElement.dataset.theme", page)
         self.assertIn("className:'node-hover-popup'", page)
