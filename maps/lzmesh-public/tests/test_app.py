@@ -41,6 +41,8 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("initialTheme=document.documentElement.dataset.theme", page)
         self.assertIn("className:'node-hover-popup'", page)
         self.assertIn("p.name||''", page)
+        self.assertIn("--mixed:#2878b8", page)
+        self.assertIn("mixed:'#2878b8'", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")

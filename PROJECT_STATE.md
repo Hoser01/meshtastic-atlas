@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map mixed provenance color
+
+- Decision — mixed RF/MQTT provenance should remain distinct but use a darker
+  blue for improved contrast.
+- Changed — updated the shared mixed provenance color to `#2878b8` across the
+  map UI, source indicators, lines, legend, and details.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map light-mode node colors
 
 - Decision — light-mode node markers should use the age/time palette rather
