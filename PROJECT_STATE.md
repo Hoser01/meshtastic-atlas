@@ -90,8 +90,9 @@
 
 - Decision — the saved theme preference must be applied before first paint so a refresh does not visibly initialize in dark mode before switching to light.
 - Changed — added a small pre-paint theme initializer in the root layout and initialized the client theme state from the document preference, while retaining the existing local-storage synchronization.
-- Validation — `npm run build` and `git diff --check` passed. Build emitted only the existing large-chunk and vinext dynamic-route classification notices. This follow-up is not committed or deployed.
-- Next — review the refresh behavior in both themes, then commit/push and deploy only after explicit go-live approval.
+- Validation — `npm run build` and `git diff --check` passed. Build emitted only the existing large-chunk and vinext dynamic-route classification notices. The deployment wrapper's immediate Cloudflare probe saw a transient HTTP 502 during restart; an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200.
+- Release evidence — commit `668a5dc` is pushed to `codex/ui-scale-140` and is live on `atlas.lzmesh.com`. No collector, broker, bridge, device, or radio access performed.
+- Next — verify a saved light-mode refresh in a normal browser session.
 
 2026-12-17 · Packet evidence typography follow-up
 
