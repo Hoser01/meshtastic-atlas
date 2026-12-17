@@ -38,6 +38,7 @@ import {
   type GeoJSONSource,
 } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { GuidedTour, HelpCenter } from "../components/atlas-help";
 import { ObserverCenter } from "../components/observer-center";
 import { traceroutePaths } from "../lib/traceroute-paths";
@@ -1974,7 +1975,7 @@ export default function Home() {
                 <em>{observer.average_rssi ?? "—"} dBm<br />{observer.average_snr ?? "—"} dB<br />{observer.latest_hops ?? "—"} hops</em>
               </div>)}
             </div>}
-            {selectedActivity && <div className="packet-evidence-card">
+            {selectedActivity && createPortal(<div className="packet-evidence-card">
               <div className="packet-evidence-heading"><button className="packet-evidence-close" onClick={() => setSelectedActivity(null)}><X size={12} /> PACKET EVIDENCE</button><nav className="packet-evidence-nav" aria-label="Packet evidence navigation"><button onClick={() => showActivityAt(0)} disabled={selectedActivityIndex <= 0} title="First packet">FIRST</button><button onClick={() => moveActivity(-1)} disabled={selectedActivityIndex <= 0} title="Previous packet">PREV</button><span>{selectedActivityIndex + 1} / {selectedNodeActivity.length}</span><button onClick={() => moveActivity(1)} disabled={selectedActivityIndex < 0 || selectedActivityIndex >= selectedNodeActivity.length - 1} title="Next packet">NEXT</button><button onClick={() => showActivityAt(selectedNodeActivity.length - 1)} disabled={selectedActivityIndex < 0 || selectedActivityIndex >= selectedNodeActivity.length - 1} title="Last packet">LAST</button></nav></div>
               <div className="evidence-grid">
                 <span><small>DIRECTION</small><strong>{selectedActivity.node_direction?.toUpperCase() ?? "—"}</strong></span>
@@ -1991,7 +1992,7 @@ export default function Home() {
               </div>
               {selectedActivity.packet_id !== undefined && selectedActivity.from_node !== undefined && <button className="follow-packet-button" onClick={() => followLogicalPacket({ sender: selectedActivity.from_node!, packet_id: selectedActivity.packet_id! } as LogicalPacket)}><Crosshair size={12} /> FOLLOW PACKET ON MAP</button>}
               {selectedActivity.evidence?.map((item) => <p key={item}>• {item}</p>)}
-            </div>}
+            </div>, document.body)}
             <div className="node-activity-heading" data-tour="activity"><span>PACKET ACTIVITY</span><strong>{selectedNodeActivity.length}</strong></div>
             <div className="node-activity-list">
               {selectedNodeActivity.map((item) => <button key={`${item.event_id}:${item.observer_id ?? ""}`} className={selectedActivity?.event_id === item.event_id ? "selected" : ""} onClick={() => setSelectedActivity(item)}>

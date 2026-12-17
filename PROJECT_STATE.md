@@ -46,3 +46,10 @@
 - Validation — `npm run build` and `git diff --check` passed. The restricted wrapper built and restarted the installed web service; its immediate Cloudflare probe saw a transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200. Live HTML included the `100%` text-scale baseline.
 - Release evidence — production revision `0be0854` is live on `atlas.lzmesh.com`; rollback archive creation was handled by `/usr/local/sbin/atlas-deploy`. No collector, broker, bridge, device, or radio access performed.
 - Next — update the deployment wrapper to retry readiness before returning failure, then continue monitoring packet-evidence navigation and theme contrast.
+
+2026-12-17 · Light-mode and packet-popout correction
+
+- Decision — light mode must restyle all visible controls and labels, not only the shell; packet evidence must render outside the blurred evidence panel's containing block.
+- Changed — added light-mode overrides for map controls, MapLibre labels/attribution, status pills, quality metrics, activity text, and related surfaces. Rendered packet evidence with a document-level portal so its fixed popout is independent of the right sidebar.
+- Validation — `npm run build` and `git diff --check` passed. No live deployment yet for this correction.
+- Next — commit, push, deploy with the restricted wrapper, and verify service readiness and HTTP 200.

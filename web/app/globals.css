@@ -209,6 +209,26 @@ button { color:inherit; }
 :root[data-theme="light"] .provenance-callout small { color:#557078; }
 :root[data-theme="light"] .help-dialog,:root[data-theme="light"] .legend-popover { background:rgba(248,251,250,.98);color:#17282d; }
 :root[data-theme="light"] .help-legend>span,:root[data-theme="light"] .help-copy,:root[data-theme="light"] .help-caution { background:#f1f7f5; }
+:root[data-theme="light"] .status-live { color:#13743b;border-color:rgba(19,116,59,.35);background:rgba(19,116,59,.08); }
+:root[data-theme="light"] .status-replay { color:#7040b5;border-color:rgba(112,64,181,.38);background:rgba(112,64,181,.09); }
+:root[data-theme="light"] .status-paused { color:#866b00;border-color:rgba(134,107,0,.38);background:rgba(134,107,0,.09); }
+:root[data-theme="light"] .demo-pill { color:#7040b5;border-color:rgba(112,64,181,.3);background:rgba(112,64,181,.08); }
+:root[data-theme="light"] .truth-pill { color:#13743b;border-color:rgba(19,116,59,.3);background:rgba(19,116,59,.08); }
+:root[data-theme="light"] .map-tools button { background:rgba(248,251,250,.95);color:#29464d; }
+:root[data-theme="light"] .map-tools button:after { background:rgba(248,251,250,.98);color:#29464d; }
+:root[data-theme="light"] .maplibregl-ctrl-group { background:rgba(248,251,250,.94)!important; }
+:root[data-theme="light"] .maplibregl-ctrl-group button { filter:none; }
+:root[data-theme="light"] .maplibregl-ctrl-attrib { background:rgba(248,251,250,.86)!important;color:#557078!important; }
+:root[data-theme="light"] .maplibregl-ctrl-attrib a { color:#315d68!important; }
+:root[data-theme="light"] .marker-label { background:rgba(248,251,250,.94);color:#17343b;box-shadow:0 1px 4px rgba(35,73,79,.18); }
+:root[data-theme="light"] .observer-marker .marker-label { color:#17343b; }
+:root[data-theme="light"] .coordinates { background:rgba(248,251,250,.92);color:#49656c; }
+:root[data-theme="light"] .quality-dashboard { background:rgba(248,251,250,.97); }
+:root[data-theme="light"] .quality-dashboard summary strong { color:#19343b; }
+:root[data-theme="light"] .quality-dashboard summary small { color:#557078; }
+:root[data-theme="light"] .event-rail { background:rgba(248,251,250,.94); }
+:root[data-theme="light"] .event-copy>span,:root[data-theme="light"] .event-copy strong { color:#19343b; }
+:root[data-theme="light"] .event-copy em,:root[data-theme="light"] .event-copy small,:root[data-theme="light"] .event-item time { color:#557078; }
 
 .packet-evidence-card { position:fixed;left:50%;top:50%;z-index:30;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 96px);margin:0;transform:translate(-50%,-50%);overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 9999px rgba(1,5,8,.42); }
 .packet-evidence-heading { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px; }

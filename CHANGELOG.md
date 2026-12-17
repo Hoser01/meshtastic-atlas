@@ -55,6 +55,7 @@ and rollback archives stay on the server and are not committed.
 - Compacted provenance rows with ellipsized descriptions, added full-name hover tooltips to network nodes, and added a persisted dark/light theme toggle that switches the Carto basemap with the interface.
 - Improved light-mode contrast across the header, statistics, footer, evidence cards, dialogs, and controls; provenance rows now expose their full label and description through hover tooltips.
 - Added a packet-evidence popout with first, previous, next, and last navigation through the selected node's packet activity, and updated Help Center FAQs and guided-tour copy for the workflow, text slider, and theme toggle.
+- Fixed light-mode contrast for map controls, status and quality indicators, map labels, activity text, and other controls; moved packet evidence into a document-level popout so it is no longer constrained by the right evidence sidebar.
 - Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase
   `nodeid` and decimal IDs also accepted); the map selects the node, opens its
   details, chooses its age window, and moves to its retained position, with
