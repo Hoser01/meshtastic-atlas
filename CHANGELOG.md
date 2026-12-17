@@ -11,6 +11,12 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map Atlas node markers
+
+- Matched simple-map node dot sizing to Atlas activity markers, including a
+  1px black outline, and restored light-mode label colors to RF/MQTT provenance.
+- Made light-mode grouped clusters semi-transparent dark blue with white counts.
+
 ### Simple Map initial light-mode cluster styling
 
 - Applied the saved theme to data-layer styling during initial MapLibre layer

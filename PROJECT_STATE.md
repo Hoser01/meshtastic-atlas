@@ -1,5 +1,15 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map Atlas node markers
+
+- Decision — simple-map node markers should match Atlas sizing and retain a
+  crisp black outline; label colors should communicate provenance in both themes.
+- Changed — matched age-based marker radii to Atlas’s 4.25/3.85/3.5px scale,
+  set a 1px black outline, restored RF/mixed/MQTT label colors in light mode,
+  and made light-mode clusters semi-transparent dark blue with white counts.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map initial light-mode cluster styling
 
 - Decision — the saved light theme must style grouped data layers on first
