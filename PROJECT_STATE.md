@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map plain node labels
+
+- Decision — node names should use the same quiet, plain-text treatment as
+  Atlas, without a black shadow, outline, or label plate.
+- Changed — removed the MapLibre node-label plate and text halo while retaining
+  theme-aware label colors and hover tooltips for short and long names.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map refresh and node hover follow-up
 
 - Decision — the saved theme must choose the initial MapLibre basemap, and

@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map plain node labels
+
+- Removed the dark label plate and MapLibre text halo so node names render as
+  plain theme-aware text; hover tooltips remain available for short and long names.
+
 ### Simple Map refresh and node hover
 
 - Honored the saved light theme when constructing the initial map style,
