@@ -7,8 +7,21 @@
 - Changed — matched age-based marker radii to Atlas’s 4.25/3.85/3.5px scale,
   set a 1px black outline, restored RF/mixed/MQTT label colors in light mode,
   and made light-mode clusters semi-transparent dark blue with white counts.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T182316Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained the Atlas
+  dot-size/outline, provenance-label, and transparent-cluster markers.
+- Release evidence — commit `011ce19` is pushed to `codex/ui-scale-140` and
+  the marker, label, and cluster styling changes are live at
+  `https://map.lzmesh.com/`.
+- Next — review marker sizing, provenance labels, and transparent clusters in
+  both themes during normal browser use; obtain host authorization for a
+  service restart if one becomes necessary.
 
 2026-12-17 · Simple Map initial light-mode cluster styling
 
