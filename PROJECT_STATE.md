@@ -101,3 +101,10 @@
 - Validation — `npm run build` and `git diff --check` passed. The restricted deployment wrapper built and restarted the installed web service; its immediate Cloudflare probe saw the expected transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200.
 - Release evidence — commit `60a96a4` is pushed to `codex/ui-scale-140` and is live on `atlas.lzmesh.com`. No collector, broker, bridge, device, or radio access performed.
 - Next — verify packet evidence at 70%, 100%, and 130% during normal use.
+
+2026-12-17 · Packet evidence slider binding
+
+- Decision — portaled packet evidence must receive the same computed UI scale as the main shell.
+- Changed — passed the computed 70–130% scale directly to the document-level packet-evidence portal and increased its navigation controls.
+- Validation — this correction is not committed or deployed yet.
+- Next — run the build, then commit and deploy after review.

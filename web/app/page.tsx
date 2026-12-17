@@ -1989,7 +1989,7 @@ export default function Home() {
                 <em>{observer.average_rssi ?? "—"} dBm<br />{observer.average_snr ?? "—"} dB<br />{observer.latest_hops ?? "—"} hops</em>
               </div>)}
             </div>}
-            {selectedActivity && createPortal(<div className="packet-evidence-card">
+            {selectedActivity && createPortal(<div className="packet-evidence-card" style={{ "--ui-scale": uiScale * UI_SCALE_BASE } as CSSProperties}>
               <div className="packet-evidence-heading"><span className="packet-evidence-title">PACKET EVIDENCE</span><button className="packet-evidence-close" onClick={() => setSelectedActivity(null)} aria-label="Close packet evidence" title="Close packet evidence"><X size={15} /></button><nav className="packet-evidence-nav" aria-label="Packet evidence navigation"><button onClick={() => showActivityAt(0)} disabled={selectedActivityIndex <= 0} title="First packet">FIRST</button><button onClick={() => moveActivity(-1)} disabled={selectedActivityIndex <= 0} title="Previous packet">PREV</button><span>{selectedActivityIndex + 1} / {selectedNodeActivity.length}</span><button onClick={() => moveActivity(1)} disabled={selectedActivityIndex < 0 || selectedActivityIndex >= selectedNodeActivity.length - 1} title="Next packet">NEXT</button><button onClick={() => showActivityAt(selectedNodeActivity.length - 1)} disabled={selectedActivityIndex < 0 || selectedActivityIndex >= selectedNodeActivity.length - 1} title="Last packet">LAST</button></nav></div>
               <div className="evidence-grid">
                 <span><small>DIRECTION</small><strong>{selectedActivity.node_direction?.toUpperCase() ?? "—"}</strong></span>

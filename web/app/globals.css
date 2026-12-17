@@ -247,12 +247,12 @@ button { color:inherit; }
 .packet-evidence-card .evidence-grid strong { margin-top:4px;font-size:calc(16px * var(--ui-scale) / 1.4);color:#e2edf0; }
 :root[data-theme="light"] .packet-evidence-card .evidence-grid strong { color:#19343b; }
 .packet-evidence-heading { position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-bottom:12px;padding-right:112px;min-height:22px; }
-.packet-evidence-title { position:absolute;right:42px;top:3px;color:#b794ef;font:700 calc(10px * var(--ui-scale) / 1.4) ui-monospace,monospace;letter-spacing:.08em; }
+.packet-evidence-title { position:absolute;right:42px;top:3px;color:#b794ef;font:700 calc(11px * var(--ui-scale) / 1.4) ui-monospace,monospace;letter-spacing:.08em; }
 .packet-evidence-card .packet-evidence-close { position:absolute;right:0;top:0;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:transparent;color:#b794ef;cursor:pointer; }
 .packet-evidence-nav { display:flex;align-items:center;gap:4px; }
-.packet-evidence-nav button { padding:6px 8px;border:1px solid rgba(165,107,255,.28);background:rgba(165,107,255,.07);color:#b794ef;font:700 calc(9px * var(--ui-scale) / 1.4) ui-monospace,monospace;cursor:pointer; }
+.packet-evidence-nav button { padding:7px 9px;border:1px solid rgba(165,107,255,.28);background:rgba(165,107,255,.07);color:#b794ef;font:700 calc(11px * var(--ui-scale) / 1.4) ui-monospace,monospace;cursor:pointer; }
 .packet-evidence-nav button:disabled { opacity:.3;cursor:not-allowed; }
-.packet-evidence-nav span { min-width:46px;color:#75888d;font:700 calc(9px * var(--ui-scale) / 1.4) ui-monospace,monospace;text-align:center; }
+.packet-evidence-nav span { min-width:50px;color:#75888d;font:700 calc(10px * var(--ui-scale) / 1.4) ui-monospace,monospace;text-align:center; }
 :root[data-theme="light"] .packet-evidence-card { background:rgba(248,251,250,.98);box-shadow:0 24px 70px rgba(35,73,79,.25),0 0 0 9999px rgba(35,73,79,.24); }
 :root[data-theme="light"] .packet-evidence-card .packet-evidence-close,:root[data-theme="light"] .packet-evidence-nav button { color:#7040b5; }
 :root[data-theme="light"] .mesh-marker .marker-label,
