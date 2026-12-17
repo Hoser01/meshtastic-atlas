@@ -7,8 +7,19 @@
 - Changed — light-mode node outlines and selected-node rings now follow the
   green, amber, red, and gray age colors used by the map dots; dark mode is
   unchanged.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T180250Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained both the
+  age-color and selected-node light-mode markers.
+- Release evidence — commit `dba2962` is pushed to `codex/ui-scale-140` and
+  the light-mode node color fix is live at `https://map.lzmesh.com/`.
+- Next — review the age colors in light mode during normal browser use; obtain
+  host authorization for a service restart if one becomes necessary.
 
 2026-12-17 · Simple Map plain node labels
 
