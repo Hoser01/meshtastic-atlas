@@ -62,6 +62,7 @@ and rollback archives stay on the server and are not committed.
 - Corrected light-mode focused and observer marker labels, moved packet-evidence Close to the popout's top-right, and increased packet-evidence typography while retaining slider scaling.
 - Added a light-mode style for the MapLibre node hover popup, including its popup pointer.
 - Increased packet-evidence body and navigation typography while retaining the shared text-slider scaling.
+- Made the packet-evidence X a standalone top-right close control and increased its labels, values, controls, and body copy again.
 - Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase
   `nodeid` and decimal IDs also accepted); the map selects the node, opens its
   details, chooses its age window, and moves to its retained position, with
