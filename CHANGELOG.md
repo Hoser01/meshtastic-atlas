@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map popup value wrapping
+
+- Fixed long collector popup values, including last-observed timestamps, so
+  they wrap inside their metric cells instead of extending beyond the popup.
+
 ### Simple Map collector popup contrast
 
 - Reduced the collector popup shadow, especially in light mode, so the popup

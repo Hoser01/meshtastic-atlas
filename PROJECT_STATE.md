@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map popup value wrapping
+
+- Decision — collector popup values must stay inside their metric cells at
+  compact map widths.
+- Changed — made popup grid columns shrinkable and allowed long metric values
+  and timestamps to wrap within the popup.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map collector popup contrast
 
 - Decision — collector details should remain readable without a blown-out

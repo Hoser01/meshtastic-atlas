@@ -52,6 +52,8 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("text-color',light?'#b45309':'#ff9a4d'", page)
         self.assertIn(".collector-popup .maplibregl-popup-content", page)
         self.assertIn("className:'collector-popup'", page)
+        self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,1fr)", page)
+        self.assertIn("overflow-wrap:anywhere", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")
