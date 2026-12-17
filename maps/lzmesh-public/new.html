@@ -159,7 +159,7 @@
   function popupHTML(n){const src=sourceOf(n),t=n.telemetry||{};return `<div class="popup"><div class="popup-head"><strong>${esc(labelOf(n))}</strong><small>${esc(displayNodeText(n.name,n))} · ${esc(meshId(n))}</small></div><div class="popup-grid"><div class="metric"><span>LAST HEARD</span><b>${ageLabel(n.ageMin)}</b></div><div class="metric"><span>SOURCE</span><b style="color:${COLORS[src]}">${src==='mixed'?'RF + MQTT':src.toUpperCase()}</b></div><div class="metric"><span>OBSERVER</span><b>${esc(n.observer_id||'—')}</b></div><div class="metric"><span>BATTERY</span><b>${t.battery!=null?esc(t.battery)+'%':'—'}</b></div><div class="metric"><span>VOLTAGE</span><b>${t.voltage!=null?Number(t.voltage).toFixed(2)+' V':'—'}</b></div><div class="metric"><span>CHANNEL UTIL.</span><b>${t.ch_util!=null?Number(t.ch_util).toFixed(1)+'%':'—'}</b></div><div class="metric"><span>TEMPERATURE</span><b>${t.temp_c!=null?Number(t.temp_c).toFixed(1)+'°C':'—'}</b></div><div class="metric"><span>HUMIDITY</span><b>${t.rh!=null?Number(t.rh).toFixed(1)+'%':'—'}</b></div><div class="metric"><span>HARDWARE</span><b>${esc(n.hardware_model||'—')}</b></div><div class="metric"><span>ROLE</span><b>${esc(n.role||'—')}</b></div></div><div class="popup-foot">Atlas collector provenance · ${n.position_source==='CONFIGURED_OBSERVER'?'configured observer position':'reported node position'}</div></div>`}
   function select(id){const n=state.nodes.find(x=>String(x.node_num)===String(id));if(!n)return;state.selected=String(id);el('nodePaneContent').innerHTML=popupHTML(n);el('nodePane').classList.add('open');if(window.matchMedia('(max-width:850px)').matches)el('side').classList.remove('open');render();if(positioned(n))map.easeTo({center:[Number(n.lng),Number(n.lat)],zoom:Math.max(map.getZoom(),12),duration:700})}
   function configureSummaryHeader(){const threeDay=el('stat90'),ninety=el('statAll');if(threeDay){threeDay.id='statThreeDay';threeDay.parentElement.className='stat three-day';threeDay.parentElement.querySelector('span').innerHTML='HEARD<br>72 HOURS'}if(ninety){ninety.id='statNinety';ninety.parentElement.className='stat ninety';ninety.parentElement.querySelector('span').innerHTML='KNOWN<br>90 DAYS'}}
-  async function loadSummary(){try{const s=await fetchJSON('/new/summary',0);el('statLive').textContent=s.live;el('statDay').textContent=s.day;el('statThreeDay').textContent=s.three_day;el('statNinety').textContent=s.ninety}catch{}}
+  async function loadSummary(){try{const s=await fetchJSON('/new/summary',0),threeDay=s.three_day??state.nodes.filter(n=>Number(n.ageMin)<=4320).length,ninety=s.ninety??state.nodes.filter(n=>Number(n.ageMin)<=129600).length;el('statLive').textContent=s.live;el('statDay').textContent=s.day;el('statThreeDay').textContent=threeDay;el('statNinety').textContent=ninety}catch{}}
   function setPeriod(period){state.period=period;document.querySelectorAll('[data-period]').forEach(button=>button.classList.toggle('active',button.dataset.period===period));const badge=el('periodBadge');badge.className=`live period-${period}`;el('periodBadgeText').textContent=PERIODS[period].label;render()}
   async function load(){
     if(state.loading)return;
@@ -179,7 +179,7 @@
     }finally{
       state.loading=false;
       render();
-      if(loaded)applyNodeDeepLink();
+      if(loaded){applyNodeDeepLink();loadSummary();}
     }
   }
   async function ensureObservers(){if(state.observers.length)return;try{state.observers=await fetchJSON('/new/observers');updateMap()}catch{}}

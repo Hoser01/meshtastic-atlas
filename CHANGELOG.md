@@ -16,6 +16,8 @@ and rollback archives stay on the server and are not committed.
 - Replaced the unbounded ATLAS ALL TIME header total with a capped 72 HOURS
   total, leaving the header aligned with the 30-minute, 24-hour, and 90-day
   windows supported by the map.
+- Added a client-side 72-hour fallback while an already-running service is
+  awaiting its next authorized restart.
 
 ### Simple Map age legend consistency
 

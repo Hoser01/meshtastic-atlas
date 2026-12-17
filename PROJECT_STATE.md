@@ -5,7 +5,9 @@
 - Decision — the header should expose only the capped age windows used by the
   map: live, 24 hours, 72 hours, and 90 days.
 - Changed — removed ATLAS ALL TIME, added a 72-hour total, and added the
-  three-day summary field to the public map API.
+  three-day summary field to the public map API. Added a client-side fallback
+  that derives the 72-hour count from loaded node ages while an already-running
+  service process awaits its next authorized restart.
 - Validation — pending focused syntax checks and deployment.
 - Next — commit, push, deploy, and verify the public map.
 
