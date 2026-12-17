@@ -1,5 +1,15 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map light-mode node colors
+
+- Decision — light-mode node markers should use the age/time palette rather
+  than the default light-blue outline.
+- Changed — light-mode node outlines and selected-node rings now follow the
+  green, amber, red, and gray age colors used by the map dots; dark mode is
+  unchanged.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map plain node labels
 
 - Decision — node names should use the same quiet, plain-text treatment as

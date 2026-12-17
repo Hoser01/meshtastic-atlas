@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map light-mode node colors
+
+- Made light-mode node marker outlines and selected-node rings use the same
+  age colors as the time dots, while preserving the existing dark-mode styling.
+
 ### Simple Map plain node labels
 
 - Removed the dark label plate and MapLibre text halo so node names render as

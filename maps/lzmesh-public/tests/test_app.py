@@ -33,6 +33,8 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("setBaseMap(next)", page)
         self.assertIn("text-halo-width',0", page)
         self.assertNotIn("icon-image':'label-plate'", page)
+        self.assertIn("circle-stroke-color',light?['get','age_color']:'#071014'", page)
+        self.assertIn("circle-stroke-color',light?['get','color']:'#70d6ff'", page)
         self.assertIn("style.colorScheme=next", page)
         self.assertIn("text-color',light?'#17343b':['get','source_color']", page)
         self.assertIn("style.cursor='crosshair'", page)
