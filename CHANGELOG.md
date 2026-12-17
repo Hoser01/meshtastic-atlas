@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map collector popup contrast
+
+- Reduced the collector popup shadow, especially in light mode, so the popup
+  and collector marker no longer create an overexposed overlay.
+
 ### Simple Map collector markers
 
 - Reduced collector marker size, removed the heavy appearance, and made

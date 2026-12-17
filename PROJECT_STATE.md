@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map collector popup contrast
+
+- Decision — collector details should remain readable without a blown-out
+  light-mode overlay.
+- Changed — added a collector-specific popup class and reduced its shadow in
+  both themes, with a tighter light-mode shadow.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map collector markers
 
 - Decision — collectors should read as infrastructure markers without

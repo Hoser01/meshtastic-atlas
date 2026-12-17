@@ -50,6 +50,8 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("circle-color':'#ff7a1a','circle-radius':6,'circle-stroke-color':'#071116','circle-stroke-width':1", page)
         self.assertIn("circle-color':'#fff1e6','circle-radius':1.5", page)
         self.assertIn("text-color',light?'#b45309':'#ff9a4d'", page)
+        self.assertIn(".collector-popup .maplibregl-popup-content", page)
+        self.assertIn("className:'collector-popup'", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")
