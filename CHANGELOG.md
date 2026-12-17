@@ -11,6 +11,12 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map refresh and node hover
+
+- Honored the saved light theme when constructing the initial map style,
+  changed the map pointer to a default/crosshair pair, and added hover tooltips
+  with short and long node names.
+
 ### Simple Map refresh and cursor contrast
 
 - Applied the saved theme to native controls on first paint, used dark readable

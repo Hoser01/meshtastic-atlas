@@ -1,5 +1,17 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map refresh and node hover follow-up
+
+- Decision — the saved theme must choose the initial MapLibre basemap, and
+  node interaction should provide visible, readable feedback without relying
+  on a white hand cursor or an obscured map label.
+- Changed — initial map style now honors saved light mode, the map uses a
+  default cursor with a crosshair over interactive nodes, and node hover shows
+  a themed short/long-name tooltip.
+- Validation — inline map JavaScript syntax and `git diff --check` pending;
+  not deployed yet.
+- Next — commit, push, deploy, and verify the public map and service health.
+
 2026-12-17 · Simple Map refresh and cursor contrast follow-up
 
 - Decision — saved light mode must cover native controls and MapLibre label
