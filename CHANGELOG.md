@@ -9,6 +9,13 @@ channel keys, private addresses, packet payloads, or other secrets.
 The repository version is authoritative. Deployment-specific incident evidence
 and rollback archives stay on the server and are not committed.
 
+## Unreleased
+
+### Theme refresh stability
+
+- Apply the saved light/dark preference before the document paints and initialize
+  the client from that preference, preventing a dark-mode flash on refresh.
+
 ## 0.3.59 — 2026-12-15
 
 ### MQTT message extraction fix

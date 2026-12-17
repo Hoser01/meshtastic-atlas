@@ -458,7 +458,10 @@ export default function Home() {
   const [tourOpen, setTourOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
   const [uiScale, setUiScale] = useState(UI_SCALE_DEFAULT);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof document !== "undefined" && document.documentElement.dataset.theme === "light") return "light";
+    return "dark";
+  });
   const [apiHealthy, setApiHealthy] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);

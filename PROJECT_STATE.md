@@ -86,6 +86,13 @@
 - Validation — `git diff --check` remains clean; this correction is not committed or deployed yet.
 - Next — commit and deploy after review, then verify hover behavior across clustered and expanded map nodes.
 
+2026-12-17 · Theme refresh stability
+
+- Decision — the saved theme preference must be applied before first paint so a refresh does not visibly initialize in dark mode before switching to light.
+- Changed — added a small pre-paint theme initializer in the root layout and initialized the client theme state from the document preference, while retaining the existing local-storage synchronization.
+- Validation — `npm run build` and `git diff --check` passed. Build emitted only the existing large-chunk and vinext dynamic-route classification notices. This follow-up is not committed or deployed.
+- Next — review the refresh behavior in both themes, then commit/push and deploy only after explicit go-live approval.
+
 2026-12-17 · Packet evidence typography follow-up
 
 - Decision — packet evidence needs a larger readable baseline across its body copy, field values, and navigation controls while remaining responsive to the shared text slider.
