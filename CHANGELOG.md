@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map label contrast
+
+- Made MapLibre node label plates and text halos follow the selected theme so
+  light mode no longer renders dark, glowing label badges.
+
 ### Simple Map display controls
 
 - Added a persisted 70–130% interface text-size slider with 100% as the

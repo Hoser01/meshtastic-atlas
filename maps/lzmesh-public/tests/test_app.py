@@ -31,6 +31,8 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn('id="themeBtn"', page)
         self.assertIn('data-theme="light"', page)
         self.assertIn("setBaseMap(next)", page)
+        self.assertIn("updateLabelTheme(light)", page)
+        self.assertIn("[248,251,250,240]", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")

@@ -1,5 +1,19 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map label contrast follow-up
+
+- Decision — Simple Map node labels should use the same quiet, solid label
+  treatment as Atlas in both themes; the light basemap must not expose the
+  dark label plate.
+- Changed — made the MapLibre label plate pixels and text halo theme-aware,
+  retaining the dark surface in dark mode and using a light solid surface with
+  restrained halo in light mode. Added a regression assertion.
+- Validation — inline map JavaScript syntax and `git diff --check` passed; the
+  documented Python environment remains inaccessible from this session.
+- Release evidence — not committed or deployed yet.
+- Next — review the labels in both map themes, then commit and deploy with
+  approval.
+
 2026-12-17 · Simple Map text scale and theme controls
 
 - Verified — the public map is the tracked `maps/lzmesh-public` component in
