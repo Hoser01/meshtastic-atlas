@@ -50,7 +50,8 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
-- Changed the interface text-size control to use the existing 140% rendering scale as its 100% baseline, with smaller and larger adjustments available in 5% steps.
+- Changed the interface text-size control to a 70–130% slider whose 100% setting preserves the existing 140% rendering scale, with legacy preferences migrated automatically.
+- Reduced provenance and map-layer titles to a 9px base and moved overflow handling to the network panel so larger text remains accessible without clipped nested scroll areas.
 - Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase
   `nodeid` and decimal IDs also accepted); the map selects the node, opens its
   details, chooses its age window, and moves to its retained position, with

@@ -66,9 +66,12 @@ type MeshNode = {
 
 const demoNodes: MeshNode[] = [];
 const LZ_REGION_BOUNDS: [[number, number], [number, number]] = [[-94.85, 35.82], [-93.02, 37.48]];
-const UI_SCALE_MIN = 1;
-const UI_SCALE_DEFAULT = 1.4;
-const UI_SCALE_MAX = 1.8;
+const UI_SCALE_MIN = 0.7;
+const UI_SCALE_DEFAULT = 1;
+const UI_SCALE_MAX = 1.3;
+const UI_SCALE_BASE = 1.4;
+const UI_SCALE_STORAGE_KEY = "atlas-ui-scale-v2";
+const LEGACY_UI_SCALE_STORAGE_KEY = "atlas-ui-scale";
 
 type ApiNode = {
   node_num: number;
@@ -465,8 +468,17 @@ export default function Home() {
   };
   useEffect(() => {
     setHydratedAt(Date.now());
-    const stored = Number(window.localStorage.getItem("atlas-ui-scale"));
-    if (Number.isFinite(stored) && stored >= UI_SCALE_MIN && stored <= UI_SCALE_MAX) setUiScale(stored);
+    const stored = Number(window.localStorage.getItem(UI_SCALE_STORAGE_KEY));
+    if (Number.isFinite(stored) && stored >= UI_SCALE_MIN && stored <= UI_SCALE_MAX) {
+      setUiScale(stored);
+      return;
+    }
+    const legacy = Number(window.localStorage.getItem(LEGACY_UI_SCALE_STORAGE_KEY));
+    if (Number.isFinite(legacy) && legacy >= 1 && legacy <= UI_SCALE_BASE * UI_SCALE_MAX) {
+      const migrated = Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, Math.round((legacy / UI_SCALE_BASE) * 20) / 20));
+      setUiScale(migrated);
+      window.localStorage.setItem(UI_SCALE_STORAGE_KEY, String(migrated));
+    }
   }, []);
   const observerNodes: MeshNode[] = observers
     .filter((observer) => observer.latitude !== undefined && observer.longitude !== undefined)
@@ -1694,12 +1706,10 @@ export default function Home() {
     provenancePanel.current.open = opening;
     if (opening && layersPanel.current) layersPanel.current.open = false;
   };
-  const adjustUiScale = (change: number) => {
-    setUiScale((current) => {
-      const next = Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, Math.round((current + change) * 20) / 20));
-      window.localStorage.setItem("atlas-ui-scale", String(next));
-      return next;
-    });
+  const updateUiScale = (value: number) => {
+    const next = Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, value / 100));
+    setUiScale(next);
+    window.localStorage.setItem(UI_SCALE_STORAGE_KEY, String(next));
   };
   const showTourNodeEvidence = () => {
     const candidate = nodeSummaries.find((node) => node.positioned && node.latitude !== null && node.longitude !== null && !isInvalidZeroPosition(node.longitude, node.latitude));
@@ -1742,7 +1752,7 @@ export default function Home() {
   };
 
   return (
-    <main className="atlas-shell" style={{ "--ui-scale": uiScale } as CSSProperties}>
+    <main className="atlas-shell" style={{ "--ui-scale": uiScale * UI_SCALE_BASE } as CSSProperties}>
       <header className="topbar" data-tour="topbar">
         <div className="brand-block">
           <button className="icon-button mobile-only" onClick={() => setPanelOpen(!panelOpen)} aria-label="Open navigation"><Menu size={18} /></button>
@@ -1759,7 +1769,7 @@ export default function Home() {
           <div><strong>{health?.observers ?? 0}</strong><span>{(health?.observers ?? 0) === 1 ? "OBSERVER" : "OBSERVERS"}</span></div>
         </div>
         <div className="top-actions">
-          <div className="text-scale-control" aria-label="Interface text size"><button onClick={() => adjustUiScale(-0.05)} disabled={uiScale <= UI_SCALE_MIN} aria-label="Decrease interface size"><Minus size={13} /></button><span>{Math.round((uiScale / UI_SCALE_DEFAULT) * 100)}%</span><button onClick={() => adjustUiScale(0.05)} disabled={uiScale >= UI_SCALE_MAX} aria-label="Increase interface size"><Plus size={13} /></button></div>
+          <label className="text-scale-control" aria-label="Interface text size"><span>TEXT</span><input type="range" min={UI_SCALE_MIN * 100} max={UI_SCALE_MAX * 100} step="5" value={Math.round(uiScale * 100)} onChange={(event) => updateUiScale(Number(event.target.value))} aria-label="Interface text size" /><output>{Math.round(uiScale * 100)}%</output></label>
           <a className="simple-map-link" data-tour="simple-map" href="https://map.lzmesh.com/" aria-label="Open the LZMesh Simple Map" title="Open the LZMesh Simple Map"><MapIcon size={15} /><span>Simple Map</span></a>
           <button className="icon-button" data-tour="observer-control" aria-label="Observer health" title="Observers" onClick={() => { setLegendOpen(false); setHelpOpen(false); setObserversOpen(true); }}><RadioTower size={18} /></button>
           <button className="icon-button" aria-label="Help" onClick={() => { setLegendOpen(false); setHelpOpen(true); }}><CircleHelp size={18} /></button>
