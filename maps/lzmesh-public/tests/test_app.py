@@ -45,6 +45,7 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("mixed:'#2878b8'", page)
         self.assertIn("circle-color',light?'#2878b8':'#17242a'", page)
         self.assertIn("text-color',light?'#ffffff':'#e8f0f1'", page)
+        self.assertIn("const initializeMapLayers=()=>{addDataLayers();setBaseMap(document.documentElement.dataset.theme||'dark')}", page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")

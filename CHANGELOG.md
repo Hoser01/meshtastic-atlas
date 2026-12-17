@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map initial light-mode cluster styling
+
+- Applied the saved theme to data-layer styling during initial MapLibre layer
+  creation, so light-mode grouped clusters no longer flash or remain dark until toggled.
+
 ### Simple Map light-mode cluster counts
 
 - Changed grouped-node circles to dark blue with white counts in light mode

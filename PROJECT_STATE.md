@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map initial light-mode cluster styling
+
+- Decision — the saved light theme must style grouped data layers on first
+  load, not only after a manual theme switch.
+- Changed — initialize MapLibre data layers through a shared handler that
+  immediately reapplies the saved theme on both initial and style loads.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify a fresh light-mode load.
+
 2026-12-17 · Simple Map light-mode cluster counts
 
 - Decision — grouped-node counts need strong contrast against the light
