@@ -156,8 +156,8 @@ def new_map_summary():
             {
                 "live": sum(age <= 30 for age in ages),
                 "day": sum(age <= 1440 for age in ages),
+                "three_day": sum(age <= 4_320 for age in ages),
                 "ninety": sum(age <= 129_600 for age in ages),
-                "all": len(nodes),
             }
         )
         response.headers["Cache-Control"] = "public, max-age=20, stale-while-revalidate=60"

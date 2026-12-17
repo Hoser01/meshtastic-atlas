@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map header age windows
+
+- Decision — the header should expose only the capped age windows used by the
+  map: live, 24 hours, 72 hours, and 90 days.
+- Changed — removed ATLAS ALL TIME, added a 72-hour total, and added the
+  three-day summary field to the public map API.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map age legend consistency
 
 - Decision — DOT AGE swatches should match the marker palette in both themes.

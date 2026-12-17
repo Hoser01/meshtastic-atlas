@@ -11,6 +11,12 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map header age windows
+
+- Replaced the unbounded ATLAS ALL TIME header total with a capped 72 HOURS
+  total, leaving the header aligned with the 30-minute, 24-hour, and 90-day
+  windows supported by the map.
+
 ### Simple Map age legend consistency
 
 - Kept the DOT AGE legend swatches identical in light and dark modes so they

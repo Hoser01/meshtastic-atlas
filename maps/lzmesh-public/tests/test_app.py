@@ -46,6 +46,11 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("mixed:'#2878b8'", page)
         self.assertIn("circle-color',light?'rgba(40,120,184,.72)':'#17242a'", page)
         self.assertIn("text-color',light?'#ffffff':'#e8f0f1'", page)
+        self.assertIn("configureSummaryHeader()", page)
+        self.assertIn("id='statThreeDay'", page)
+        self.assertIn("id='statNinety'", page)
+        self.assertIn("s.three_day", page)
+        self.assertNotIn("s.all", page)
         self.assertIn("const initializeMapLayers=()=>{addDataLayers();setBaseMap(document.documentElement.dataset.theme||'dark')}", page)
         self.assertIn("text-field':'◆','text-font':['Open Sans Bold'],'text-size':14", page)
         self.assertIn("text-color':['get','age_color'],'text-halo-color':'#071116','text-halo-width':1", page)
@@ -87,7 +92,7 @@ class PublicMapTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.get_json(),
-            {"live": 1, "day": 2, "ninety": 3, "all": 4},
+            {"live": 1, "day": 2, "three_day": 3, "ninety": 3},
         )
 
     @patch.object(map_app, "fetch_atlas_nodes")
