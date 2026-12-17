@@ -10,9 +10,18 @@
   restrained halo in light mode. Added a regression assertion.
 - Validation — inline map JavaScript syntax and `git diff --check` passed; the
   documented Python environment remains inaccessible from this session.
-- Release evidence — not committed or deployed yet.
-- Next — review the labels in both map themes, then commit and deploy with
-  approval.
+- Validation — the committed change was synced to the installed map after
+  creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T174340Z.tar.gz`. The host
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, and the public
+  HTML contained the new light label plate and theme-update code.
+- Release evidence — commit `28eb382` is pushed to
+  `codex/ui-scale-140` and the label contrast fix is live at
+  `https://map.lzmesh.com/`.
+- Next — review node labels in both themes during normal browser use; obtain
+  host authorization for a service restart if one becomes necessary.
 
 2026-12-17 · Simple Map text scale and theme controls
 
