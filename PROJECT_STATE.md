@@ -54,3 +54,10 @@
 - Validation — `npm run build` and `git diff --check` passed. The restricted wrapper built and restarted the installed web service; its immediate Cloudflare probe again saw a transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200.
 - Release evidence — production revision `3719ef7` is live on `atlas.lzmesh.com`; the packet popout is now rendered through a document-level portal outside the sidebar's backdrop-filter containing block.
 - Next — update the deployment wrapper to retry readiness before returning failure, then monitor light-mode contrast and packet-popout behavior.
+
+2026-12-17 · Remaining light contrast and evidence typography
+
+- Decision — light mode must include dynamic MapLibre cluster paint and status surfaces, while packet evidence needs a solid dark surface and larger independent typography.
+- Changed — light-mode cluster circles/counts, RF-live/follow status, node metadata, recently-heard rows, activity headings, quality/observer overlays, event rail, timeline, legend/help dialogs, and guided-tour cards now use readable light surfaces. Packet evidence uses an opaque dark surface in dark mode and 9px/12px label/value sizes at the displayed 100% setting. The topbar tour now explains the 70–130% slider and theme/basemap toggle.
+- Validation — `npm run build` and `git diff --check` passed for the overlay audit. This correction is not committed or deployed yet.
+- Next — deploy only after explicit go-live approval, then verify both theme variants and packet evidence at desktop/mobile widths.

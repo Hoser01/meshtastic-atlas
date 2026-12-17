@@ -757,6 +757,20 @@ export default function Home() {
   }, [mapReady, theme]);
 
   useEffect(() => {
+    if (!mapReady || !map.current) return;
+    const instance = map.current;
+    const light = theme === "light";
+    if (instance.getLayer("node-clusters")) {
+      instance.setPaintProperty("node-clusters", "circle-color", light
+        ? ["case", ["all", [">=", ["get", "remote_count"], ["get", "direct_count"]], [">=", ["get", "remote_count"], ["get", "mqtt_count"]]], "#fff4d6", "#ffe8d8"]
+        : ["case", ["all", [">=", ["get", "remote_count"], ["get", "direct_count"]], [">=", ["get", "remote_count"], ["get", "mqtt_count"]]], "rgba(51,45,10,.94)", "rgba(35,19,10,.94)"]);
+    }
+    if (instance.getLayer("node-cluster-count")) instance.setPaintProperty("node-cluster-count", "text-color", light ? "#17343b" : "#f1eee9");
+    if (instance.getLayer("node-points-wide")) instance.setPaintProperty("node-points-wide", "circle-stroke-color", light ? "#29464d" : "#071116");
+    instance.redraw();
+  }, [mapReady, theme]);
+
+  useEffect(() => {
     if (!showHeatmap && !showCoverage) return;
     const base = (process.env.NEXT_PUBLIC_ATLAS_API_URL || window.location.origin).replace(/\/$/, "");
     const controller = new AbortController();
