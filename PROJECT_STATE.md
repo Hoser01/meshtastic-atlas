@@ -98,5 +98,6 @@
 
 - Decision — the packet-evidence close control must be unambiguous at the popout's top-right, and packet content must remain comfortably readable at the 100% slider setting.
 - Changed — separated the close X from the PACKET EVIDENCE title, anchored it to the top-right, and increased labels, values, navigation controls, and body copy using the shared UI scale.
-- Validation — this correction is not committed or deployed yet.
-- Next — run the build, then commit and deploy after review.
+- Validation — `npm run build` and `git diff --check` passed. The restricted deployment wrapper built and restarted the installed web service; its immediate Cloudflare probe saw the expected transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200.
+- Release evidence — commit `60a96a4` is pushed to `codex/ui-scale-140` and is live on `atlas.lzmesh.com`. No collector, broker, bridge, device, or radio access performed.
+- Next — verify packet evidence at 70%, 100%, and 130% during normal use.
