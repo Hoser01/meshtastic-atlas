@@ -17,10 +17,17 @@
 - Validation — inline map JavaScript syntax and `git diff --check` passed. The
   Python map suite could not run because the documented `/opt/lzmesh-map/venv`
   is not executable from this session and the base Python environment lacks
-  Flask. No deployment or service restart performed.
-- Next — review the map at desktop/mobile widths and explicitly approve a
-  deployment before using the service's deployment path; verify the actual
-  public hostname first.
+  Flask. Deployment synced the map subtree after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T172348Z.tar.gz`; the service
+  restart was denied by host policy, but the active Flask process reads the
+  template per request and served the new controls immediately. The public
+  endpoint returned HTTP 200, `/healthz` returned healthy, and the public HTML
+  contained the slider/theme markers. No collector, broker, bridge, device, or
+  radio access performed.
+- Release evidence — commit `265f054` is pushed to
+  `codex/ui-scale-140`; the Simple Map UI is live at `https://map.lzmesh.com/`.
+- Next — review the map at desktop/mobile widths and obtain host authorization
+  for a service restart if a process restart is required later.
 
 2026-12-17 · Source baseline main @ 6468f3a324 in Hoser01/meshtastic-atlas
 
