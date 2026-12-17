@@ -43,5 +43,6 @@
 
 - Decision — selecting packet activity should open a focused evidence popout so users can browse the current node's packet history without repeatedly reopening rows.
 - Changed — packet evidence now has FIRST/PREV/NEXT/LAST controls, retains the follow-on-map action, marks the activity section for the guided tour, and updates Help Center guidance for packet browsing, text scaling, and theme switching.
-- Validation — pending final build and production deployment.
-- Next — commit, push, deploy with the restricted wrapper, and verify the live endpoint after service readiness.
+- Validation — `npm run build` and `git diff --check` passed. The restricted wrapper built and restarted the installed web service; its immediate Cloudflare probe saw a transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200. Live HTML included the `100%` text-scale baseline.
+- Release evidence — production revision `0be0854` is live on `atlas.lzmesh.com`; rollback archive creation was handled by `/usr/local/sbin/atlas-deploy`. No collector, broker, bridge, device, or radio access performed.
+- Next — update the deployment wrapper to retry readiness before returning failure, then continue monitoring packet-evidence navigation and theme contrast.
