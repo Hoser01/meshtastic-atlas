@@ -52,6 +52,8 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("s.three_day", page)
         self.assertNotIn("s.all", page)
         self.assertIn("s.three_day??state.nodes.filter(n=>Number(n.ageMin)<=4320).length", page)
+        self.assertIn("card.title=listLabelOf(node)", page)
+        self.assertIn("nodeListObserver", page)
         self.assertIn("const initializeMapLayers=()=>{addDataLayers();setBaseMap(document.documentElement.dataset.theme||'dark')}", page)
         self.assertIn("text-field':'◆','text-font':['Open Sans Bold'],'text-size':14", page)
         self.assertIn("text-color':['get','age_color'],'text-halo-color':'#071116','text-halo-width':1", page)

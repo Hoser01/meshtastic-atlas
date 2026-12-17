@@ -1,5 +1,13 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map node-list name tooltips
+
+- Decision — truncated node-list labels should expose the complete short and
+  long names on hover.
+- Changed — added native hover titles using the full `[short] long` node label.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map header age windows
 
 - Decision — the header should expose only the capped age windows used by the

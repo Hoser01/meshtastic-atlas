@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map node-list name tooltips
+
+- Added full `[short name] long name` hover tooltips to node-list entries when
+  the visible label is truncated.
+
 ### Simple Map header age windows
 
 - Replaced the unbounded ATLAS ALL TIME header total with a capped 72 HOURS
