@@ -243,17 +243,20 @@ button { color:inherit; }
 :root[data-theme="light"] .packet-evidence-card p { color:#49656c; }
 
 .packet-evidence-card { position:fixed;left:50%;top:50%;z-index:30;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 96px);margin:0;transform:translate(-50%,-50%);overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 9999px rgba(1,5,8,.42); }
-.packet-evidence-card .evidence-grid small { font-size:calc(9px * var(--ui-scale) / 1.4); }
-.packet-evidence-card .evidence-grid strong { margin-top:4px;font-size:calc(12px * var(--ui-scale) / 1.4);color:#e2edf0; }
+.packet-evidence-card .evidence-grid small { font-size:calc(10px * var(--ui-scale) / 1.4); }
+.packet-evidence-card .evidence-grid strong { margin-top:4px;font-size:calc(14px * var(--ui-scale) / 1.4);color:#e2edf0; }
 :root[data-theme="light"] .packet-evidence-card .evidence-grid strong { color:#19343b; }
-.packet-evidence-heading { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px; }
-.packet-evidence-card .packet-evidence-close { display:flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:#b794ef;font:700 calc(8px * var(--ui-scale)) ui-monospace,monospace;cursor:pointer; }
+.packet-evidence-heading { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;padding-right:92px; }
+.packet-evidence-card .packet-evidence-close { position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:#b794ef;font:700 calc(9px * var(--ui-scale) / 1.4) ui-monospace,monospace;cursor:pointer; }
 .packet-evidence-nav { display:flex;align-items:center;gap:4px; }
 .packet-evidence-nav button { padding:4px 5px;border:1px solid rgba(165,107,255,.28);background:rgba(165,107,255,.07);color:#b794ef;font:700 calc(6px * var(--ui-scale)) ui-monospace,monospace;cursor:pointer; }
 .packet-evidence-nav button:disabled { opacity:.3;cursor:not-allowed; }
 .packet-evidence-nav span { min-width:38px;color:#75888d;font:700 calc(7px * var(--ui-scale)) ui-monospace,monospace;text-align:center; }
 :root[data-theme="light"] .packet-evidence-card { background:rgba(248,251,250,.98);box-shadow:0 24px 70px rgba(35,73,79,.25),0 0 0 9999px rgba(35,73,79,.24); }
 :root[data-theme="light"] .packet-evidence-card .packet-evidence-close,:root[data-theme="light"] .packet-evidence-nav button { color:#7040b5; }
+:root[data-theme="light"] .mesh-marker .marker-label,
+:root[data-theme="light"] .mesh-marker.focused-node .marker-label,
+:root[data-theme="light"] .observer-marker .marker-label { background:#f8fbfa;color:#17343b;box-shadow:0 1px 5px rgba(35,73,79,.24); }
 
 /* Keep secondary overlays readable when the main shell is in light mode. */
 :root[data-theme="light"] .quality-dashboard,

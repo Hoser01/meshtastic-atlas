@@ -70,3 +70,10 @@
 - Validation — `npm run build` and `git diff --check` passed. The restricted deployment wrapper built and restarted the installed web service; its immediate Cloudflare probe saw the expected transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200.
 - Release evidence — commit `7e2bc25` is pushed to `codex/ui-scale-140` and is live on `atlas.lzmesh.com`. No collector, broker, bridge, device, or radio access performed.
 - Next — verify the guided tour, Help Center, and node hover states in both themes during normal use.
+
+2026-12-17 · Packet evidence popout typography correction
+
+- Decision — packet evidence should read as an independent popout with a conventional top-right close control and the same user-controlled text scaling as the rest of the site.
+- Changed — strengthened light-mode marker-label overrides for focused and observer nodes, moved the packet-evidence close control to the top-right, and increased packet-evidence labels/values at the 100% baseline while retaining the 70–130% slider relationship.
+- Validation — `npm run build` and `git diff --check` passed. This correction is not committed or deployed yet.
+- Next — commit and deploy after review, then verify node evidence and packet evidence in both themes.
