@@ -67,6 +67,8 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn('style="background:#67ea94"', page)
         self.assertIn('style="background:#f4a259"', page)
         self.assertIn('style="background:#ff6b72"', page)
+        self.assertIn(".legend-dot.collector{border-radius:1px;transform:rotate(45deg)}", page)
+        self.assertIn('class="legend-dot collector"', page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")

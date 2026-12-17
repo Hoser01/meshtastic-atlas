@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map collector legend marker
+
+- Updated the collector legend marker to use the same diamond shape as collector
+  markers on the map.
+
 ### Simple Map node-list name tooltips
 
 - Added full `[short name] long name` hover tooltips to node-list entries when

@@ -1,5 +1,13 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map collector legend marker
+
+- Decision — the legend should use the same diamond shape for collectors as the
+  map marker.
+- Changed — added a rotated-square collector marker style to the legend.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map node-list name tooltips
 
 - Decision — truncated node-list labels should expose the complete short and
