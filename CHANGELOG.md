@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map light-mode cluster counts
+
+- Changed grouped-node circles to dark blue with white counts in light mode
+  for clearer contrast; dark mode remains unchanged.
+
 ### Simple Map mixed provenance color
 
 - Changed the mixed RF/MQTT provenance color to a darker blue for clearer

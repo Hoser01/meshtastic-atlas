@@ -1,5 +1,14 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map light-mode cluster counts
+
+- Decision — grouped-node counts need strong contrast against the light
+  basemap.
+- Changed — light-mode cluster circles now use dark blue with white counts;
+  dark mode remains unchanged.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map mixed provenance color
 
 - Decision — mixed RF/MQTT provenance should remain distinct but use a darker
