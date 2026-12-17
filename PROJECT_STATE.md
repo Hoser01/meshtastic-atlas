@@ -7,3 +7,11 @@
 - Open — existing tasks outside this checkout and deployed revision have not been reconciled. Do not infer completion from a clean Git tree.
 - Next — Confirm which collector, API or map behavior is affected. Compare docs/API.md with the component and choose a synthetic regression test.
 - Validation — repository and documentation checks only. No application tests, live checks or deployment performed.
+
+2026-12-17 · UI text scale adjustment
+
+- Decision — keep the existing 140% rendering scale as the interface control's 100% baseline; allow actual rendering scales from 100% to 180% in 5% rendering increments.
+- Changed — the web client defaults to the 140% rendering scale and displays the selected value relative to that baseline; persisted values outside the new rendering range fall back to the default. Added the Unreleased changelog entry.
+- Validation — `npm run lint`, `npm run build`, and `git diff --check` passed. Build emitted only the existing large-chunk warning and vinext dynamic-route classification notice.
+- Release evidence — no deployment, live service, device, broker, bridge, or radio access performed.
+- Next — review the focused branch `codex/ui-scale-140`; deployment requires explicit approval.

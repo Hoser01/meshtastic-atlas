@@ -50,6 +50,7 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+- Changed the interface text-size control to use the existing 140% rendering scale as its 100% baseline, with smaller and larger adjustments available in 5% steps.
 - Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase
   `nodeid` and decimal IDs also accepted); the map selects the node, opens its
   details, chooses its age window, and moves to its retained position, with
