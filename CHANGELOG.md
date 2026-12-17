@@ -11,6 +11,12 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map display controls
+
+- Added a persisted 70–130% interface text-size slider with 100% as the
+  existing baseline, plus a persisted light/dark theme toggle that switches
+  the map shell and Carto basemap together.
+
 ### Theme refresh stability
 
 - Apply the saved light/dark preference before the document paints and initialize

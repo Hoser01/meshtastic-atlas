@@ -19,6 +19,19 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn('href="https://atlas.lzmesh.com/"', page)
         self.assertIn('<svg viewBox="0 0 24 24"', page)
 
+    def test_map_includes_persisted_text_scale_and_theme_controls(self):
+        response = self.client.get("/")
+        page = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('id="fontScale"', page)
+        self.assertIn('min="70" max="130" step="5"', page)
+        self.assertIn("lzmesh-ui-scale-v1", page)
+        self.assertIn("lzmesh-theme", page)
+        self.assertIn('id="themeBtn"', page)
+        self.assertIn('data-theme="light"', page)
+        self.assertIn("setBaseMap(next)", page)
+
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")
         page = response.get_data(as_text=True)

@@ -1,5 +1,27 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map text scale and theme controls
+
+- Verified — the public map is the tracked `maps/lzmesh-public` component in
+  this repository, deployed at `/opt/atlas/maps/lzmesh-public` behind the
+  active `lzmesh-map.service` and currently served at `https://map.lzmesh.com/`.
+  The requested `maps.lzmesh.com` hostname did not resolve; do not treat it as
+  a deployment target without DNS or routing confirmation.
+- Verified — source map files and the installed map files matched before this
+  change. The installed `/opt/atlas` checkout contains unrelated dirty Atlas
+  changes and was not modified.
+- Changed — added a persisted 70–130% text slider with 100% as the existing
+  baseline, pre-paint theme initialization, a light/dark toggle, readable
+  light-mode surfaces, and synchronized light/dark Carto basemaps. Added map
+  tests, README guidance, and the Unreleased changelog entry.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  Python map suite could not run because the documented `/opt/lzmesh-map/venv`
+  is not executable from this session and the base Python environment lacks
+  Flask. No deployment or service restart performed.
+- Next — review the map at desktop/mobile widths and explicitly approve a
+  deployment before using the service's deployment path; verify the actual
+  public hostname first.
+
 2026-12-17 · Source baseline main @ 6468f3a324 in Hoser01/meshtastic-atlas
 
 - Completed — verified source identity and established this repository handoff. No application code changed.

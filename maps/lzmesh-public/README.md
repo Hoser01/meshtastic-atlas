@@ -15,6 +15,10 @@ This map is the simplified node view. The **ATLAS** header button opens
 `https://atlas.lzmesh.com/` for packet evidence, provenance, observer health,
 timeline replay, and RF coverage analysis.
 
+The title bar includes a persisted **TEXT** slider from 70–130%; 100% preserves
+the standard layout. The adjacent sun/moon control persists light or dark mode
+and switches the Carto basemap with the interface.
+
 ## Node deep links
 
 Append a Meshtastic node ID to the map URL to select that node, open its details,
