@@ -6,8 +6,21 @@
   load, not only after a manual theme switch.
 - Changed — initialize MapLibre data layers through a shared handler that
   immediately reapplies the saved theme on both initial and style loads.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify a fresh light-mode load.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T181329Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained the shared
+  initial layer/theme initialization handler.
+- Release evidence — commit `d36557f` is pushed to `codex/ui-scale-140` and
+  the initial light-mode cluster styling fix is live at
+  `https://map.lzmesh.com/`.
+- Next — perform a fresh browser load with saved light mode and confirm grouped
+  counts begin with dark-blue styling; obtain host authorization for a service
+  restart if one becomes necessary.
 
 2026-12-17 · Simple Map light-mode cluster counts
 
