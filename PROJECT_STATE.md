@@ -90,5 +90,6 @@
 
 - Decision — packet evidence needs a larger readable baseline across its body copy, field values, and navigation controls while remaining responsive to the shared text slider.
 - Changed — increased packet-evidence body and navigation typography; the MapLibre node hover popup now also follows the light theme.
-- Validation — `git diff --check` remains clean; this correction is not committed or deployed yet.
-- Next — commit and deploy after review, then verify packet evidence at 70%, 100%, and 130%.
+- Validation — `npm run build` and `git diff --check` passed. The restricted deployment wrapper built and restarted the installed web service; its immediate Cloudflare probe saw the expected transient HTTP 502, while an independent check after five seconds confirmed `atlas-web.service` active and `https://atlas.lzmesh.com/` HTTP 200.
+- Release evidence — commit `c9aaa2c` is pushed to `codex/ui-scale-140` and is live on `atlas.lzmesh.com`. No collector, broker, bridge, device, or radio access performed.
+- Next — verify packet evidence at 70%, 100%, and 130% during normal use.
