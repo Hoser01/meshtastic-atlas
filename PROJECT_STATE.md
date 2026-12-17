@@ -6,8 +6,19 @@
   light-mode overlay.
 - Changed — added a collector-specific popup class and reduced its shadow in
   both themes, with a tighter light-mode shadow.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T183031Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained the
+  collector popup class and reduced light-mode shadow markers.
+- Release evidence — commit `ea3b5f2` is pushed to `codex/ui-scale-140` and
+  the collector popup contrast fix is live at `https://map.lzmesh.com/`.
+- Next — review a collector popup in light mode during normal browser use;
+  obtain host authorization for a service restart if one becomes necessary.
 
 2026-12-17 · Simple Map collector markers
 
