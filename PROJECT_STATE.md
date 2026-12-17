@@ -6,8 +6,19 @@
   competing with circular, age-colored node dots.
 - Changed — reduced collectors to small orange markers with a 1px dark outline,
   pale center, no glow, and orange theme-aware labels.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T182655Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained the smaller
+  orange collector marker and theme-aware collector label markers.
+- Release evidence — commit `7bdec06` is pushed to `codex/ui-scale-140` and
+  the differentiated collector styling is live at `https://map.lzmesh.com/`.
+- Next — review collector markers in both themes during normal browser use;
+  obtain host authorization for a service restart if one becomes necessary.
 
 2026-12-17 · Simple Map Atlas node markers
 
