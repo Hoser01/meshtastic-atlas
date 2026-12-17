@@ -8,8 +8,22 @@
   three-day summary field to the public map API. Added a client-side fallback
   that derives the 72-hour count from loaded node ages while an already-running
   service process awaits its next authorized restart.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T185203Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  so the running `/new/summary` route still exposes its old `all` field until
+  an authorized restart. The active Flask process served the updated template
+  per request; the public endpoint returned HTTP 200, `/healthz` was healthy,
+  source and deployed template hashes matched, and the public HTML contained
+  the 72-hour header and client-side fallback markers.
+- Release evidence — commits `18e4d2f` and `2e3f6a9` are pushed to
+  `codex/ui-scale-140`; the 72-hour header is live at
+  `https://map.lzmesh.com/` with fallback coverage pending the authorized
+  Python restart.
+- Next — obtain host authorization for a service restart so `/new/summary`
+  begins returning `three_day` and stops returning `all`.
 
 2026-12-17 · Simple Map age legend consistency
 
