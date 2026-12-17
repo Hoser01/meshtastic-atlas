@@ -5,8 +5,16 @@
 - Decision — truncated node-list labels should expose the complete short and
   long names on hover.
 - Changed — added native hover titles using the full `[short] long` node label.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — `git diff --check` and inline JavaScript syntax passed. Commit
+  `4b8b274` pushed to `origin/codex/ui-scale-140`. Deployed to
+  `/opt/atlas/maps/lzmesh-public` with rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T190252Z.tar.gz`; deployed and
+  source `new.html` hashes match. Public `https://map.lzmesh.com/` returned
+  HTTP 200 and included both tooltip markers. Health returned `status: ok`.
+  Service restart remained denied by interactive authentication, but the
+  active template-serving process picked up the synchronized template.
+- Next — none for this change; native browser tooltips now expose the full
+  `[short] long` label on node-list hover.
 
 2026-12-17 · Simple Map header age windows
 
