@@ -58,6 +58,7 @@ and rollback archives stay on the server and are not committed.
 - Fixed light-mode contrast for map controls, status and quality indicators, map labels, activity text, and other controls; moved packet evidence into a document-level popout so it is no longer constrained by the right evidence sidebar.
 - Improved light-mode contrast for RF-live/follow status, clusters, node metadata, and recently-heard panels; made packet evidence opaque in dark mode and raised its typography to a readable 100%-baseline size.
 - Audited the remaining overlays for light mode, including quality metrics, observer operations, event rail, timeline, legend/help dialogs, and guided-tour cards; updated the topbar tour to explain the 70–130% text slider and theme/basemap toggle.
+- Reduced node-list name sizing, corrected light-mode Help Center surfaces, and removed the guided-tour mask from highlighted targets in light mode.
 - Added Simple Map node deep links using `?nodeID=!4478d329` (with lowercase
   `nodeid` and decimal IDs also accepted); the map selects the node, opens its
   details, chooses its age window, and moves to its retained position, with

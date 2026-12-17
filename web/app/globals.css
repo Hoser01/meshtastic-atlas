@@ -141,7 +141,7 @@ button { color:inherit; }
 .network-node-row.selected { box-shadow:inset 2px 0 #ff7a1a; }
 .node-source { width:5px;height:5px;border-radius:50%;background:#789097;box-shadow:0 0 6px currentColor; }
 .node-source.rf,.node-activity-list i.rf { background:#ff7a1a;color:#ff7a1a; }.node-source.remote-rf { background:#f5d547;color:#f5d547; }.node-source.mqtt,.node-activity-list i.mqtt { background:#a56bff;color:#a56bff; }.node-source.other,.node-activity-list i.other { background:#789097;color:#789097; }
-.network-node-copy { min-width:0;display:grid;gap:3px; }.network-node-copy strong { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(9px * var(--ui-scale));color:#d6d0d9; }.network-node-copy small { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#667b82;font:calc(7px * var(--ui-scale)) ui-monospace,monospace; }
+.network-node-copy { min-width:0;display:grid;gap:3px; }.network-node-copy strong { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(8px * var(--ui-scale));color:#d6d0d9; }.network-node-copy small { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#667b82;font:calc(7px * var(--ui-scale)) ui-monospace,monospace; }
 .network-node-row time { color:#71868c;font:calc(8px * var(--ui-scale)) ui-monospace,monospace; }
 .network-controls { flex:0 0 auto;border-bottom:1px solid var(--line); }.network-controls summary { list-style:none;display:flex;align-items:center;justify-content:space-between;padding:10px 4px;color:#778d93;font:700 calc(8px * var(--ui-scale)) ui-monospace,monospace;letter-spacing:.08em;cursor:pointer; }.network-controls summary::-webkit-details-marker { display:none; }.network-controls[open] { max-height:none;overflow:visible; }.network-controls .filter-label { margin-top:8px; }
 .evidence-inspector { bottom:61px;width:340px;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch; }
@@ -302,10 +302,27 @@ button { color:inherit; }
 :root[data-theme="light"] .event-rail { background:rgba(248,251,250,.94); }
 :root[data-theme="light"] .event-item:hover { background:rgba(35,73,79,.06); }
 :root[data-theme="light"] .view-all { background:rgba(35,73,79,.04);color:#49656c; }
-:root[data-theme="light"] .tour-layer { background:rgba(35,73,79,.28); }
+:root[data-theme="light"] .tour-layer { background:transparent; }
 :root[data-theme="light"] .tour-highlight { box-shadow:0 0 0 9999px rgba(35,73,79,.28),0 0 24px rgba(216,93,8,.45); }
 :root[data-theme="light"] .tour-card { background:rgba(248,251,250,.99);color:#17282d;box-shadow:0 18px 50px rgba(35,73,79,.24); }
 :root[data-theme="light"] .tour-card>p { color:#49656c; }
 :root[data-theme="light"] .tour-card>div button { background:#f1f7f5;color:#49656c; }
 :root[data-theme="light"] .tour-card>div button.primary { color:#8f430a;background:rgba(216,93,8,.1); }
+:root[data-theme="light"] .help-nav,
+:root[data-theme="light"] .help-cards>span,
+:root[data-theme="light"] .how-list details,
+:root[data-theme="light"] .trust-grid article { background:#f1f7f5;color:#19343b; }
+:root[data-theme="light"] .help-nav button { color:#557078; }
+:root[data-theme="light"] .help-nav button.active { color:#8f430a;background:rgba(216,93,8,.08); }
+:root[data-theme="light"] .help-cards b,
+:root[data-theme="light"] .how-list summary { color:#19343b; }
+:root[data-theme="light"] .help-cards small,
+:root[data-theme="light"] .how-list p,
+:root[data-theme="light"] .trust-grid article>p:not(.plain-language),
+:root[data-theme="light"] .help-copy p,
+:root[data-theme="light"] .help-caution p { color:#49656c; }
+:root[data-theme="light"] .plain-language span { color:#587078; }
+:root[data-theme="light"] .network-node-row:hover,
+:root[data-theme="light"] .network-node-row.selected { background:rgba(216,93,8,.1); }
+:root[data-theme="light"] .network-node-copy strong { color:#19343b; }
 @media(max-width:760px){.packet-evidence-card{width:calc(100vw - 20px);max-height:calc(100dvh - 80px)}.packet-evidence-heading{align-items:flex-start;flex-direction:column}.packet-evidence-nav{width:100%;justify-content:space-between}}
