@@ -56,6 +56,9 @@ class PublicMapTests(unittest.TestCase):
         self.assertIn("grid-template-columns:minmax(0,1fr) minmax(0,1fr)", page)
         self.assertIn("overflow-wrap:anywhere", page)
         self.assertIn("lastSeenText=lastSeen&&!Number.isNaN(lastSeen.getTime())?`${esc(lastSeen.toLocaleDateString())}<br>${esc(lastSeen.toLocaleTimeString())}`:'—'", page)
+        self.assertIn('style="background:#67ea94"', page)
+        self.assertIn('style="background:#f4a259"', page)
+        self.assertIn('style="background:#ff6b72"', page)
 
     def test_map_supports_node_deep_links(self):
         response = self.client.get("/")

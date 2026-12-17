@@ -11,6 +11,11 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Simple Map age legend consistency
+
+- Kept the DOT AGE legend swatches identical in light and dark modes so they
+  match the node and collector age colors.
+
 ### Simple Map popup value wrapping
 
 - Fixed long collector popup values, including last-observed timestamps, so

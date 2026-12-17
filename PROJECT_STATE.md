@@ -1,5 +1,13 @@
 # ATLAS handoff
 
+2026-12-17 · Simple Map age legend consistency
+
+- Decision — DOT AGE swatches should match the marker palette in both themes.
+- Changed — fixed the live, 24-hour, 72-hour, and older legend swatches to the
+  same green, amber, red, and gray colors used by markers.
+- Validation — pending focused syntax checks and deployment.
+- Next — commit, push, deploy, and verify the public map.
+
 2026-12-17 · Simple Map collector timestamp layout
 
 - Decision — collector timestamps must remain fully inside the popup at narrow
