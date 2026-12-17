@@ -7,9 +7,17 @@
 - Changed — applied `color-scheme` during pre-paint and theme updates, changed
   light-mode node labels to a dark readable color, and replaced the white hand
   cursor with a map crosshair.
-- Validation — inline map JavaScript syntax and `git diff --check` pending;
-  no deployment yet.
-- Next — commit, push, deploy, and verify the public map and service health.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T174718Z.tar.gz`. Host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, and the public
+  HTML contained the color-scheme, readable light label, and crosshair fixes.
+- Release evidence — commit `454898b` is pushed to `codex/ui-scale-140` and
+  the fixes are live at `https://map.lzmesh.com/`.
+- Next — review refresh persistence and pointer visibility in both themes;
+  obtain host authorization for a service restart if one becomes necessary.
 
 2026-12-17 · Simple Map label contrast follow-up
 
