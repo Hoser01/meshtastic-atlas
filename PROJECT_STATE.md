@@ -5,8 +5,19 @@
 - Decision — DOT AGE swatches should match the marker palette in both themes.
 - Changed — fixed the live, 24-hour, 72-hour, and older legend swatches to the
   same green, amber, red, and gray colors used by markers.
-- Validation — pending focused syntax checks and deployment.
-- Next — commit, push, deploy, and verify the public map.
+- Validation — inline map JavaScript syntax and `git diff --check` passed. The
+  documented Python environment remains inaccessible from this session. The
+  map subtree was synced after creating rollback archive
+  `/opt/atlas/rollback/lzmesh-map-before-20261217T184237Z.tar.gz`; host policy
+  denied the service restart because interactive authentication is required,
+  but the active Flask process served the updated template per request. The
+  public endpoint returned HTTP 200, `/healthz` was healthy, source and
+  deployed template hashes matched, and the public HTML contained the fixed
+  green, amber, and red age-legend markers.
+- Release evidence — commit `eecef74` is pushed to `codex/ui-scale-140` and
+  the age-legend consistency fix is live at `https://map.lzmesh.com/`.
+- Next — review the DOT AGE legend in both themes during normal browser use;
+  obtain host authorization for a service restart if one becomes necessary.
 
 2026-12-17 · Simple Map collector timestamp layout
 
