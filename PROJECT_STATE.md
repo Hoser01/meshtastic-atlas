@@ -13,5 +13,5 @@
 - Decision — keep the existing 140% rendering scale as the interface control's 100% baseline; allow actual rendering scales from 100% to 180% in 5% rendering increments.
 - Changed — the web client defaults to the 140% rendering scale and displays the selected value relative to that baseline; persisted values outside the new rendering range fall back to the default. Added the Unreleased changelog entry.
 - Validation — `npm run lint`, `npm run build`, and `git diff --check` passed. Build emitted only the existing large-chunk warning and vinext dynamic-route classification notice.
-- Release evidence — Sites production deployment succeeded for ATLAS Live RF Map at https://atlas-live-rf-map.hoser01.chatgpt.site; deployment ID `appgdep_6b23f65e30e48191b2cc413c9e14ec41`, published Site source commit `0c2302fff6fdece56cebaa3784623ea0d801b3e3`. No device, broker, bridge, or radio access performed.
-- Next — verify the live control visually at the deployed URL; rollback is available through the prior Site version if needed.
+- Release evidence — live production deployment completed on `w0wcsrv`: `/opt/atlas/web` was updated, built, and `atlas-web.service` was restarted. `https://atlas.lzmesh.com/` returned HTTP 200 and server-rendered HTML showed the `100%` baseline. Rollback archive: `/opt/atlas/rollback/ui-scale-140-before-20261217T145447Z.tar.gz`. No device, broker, bridge, or radio access performed.
+- Next — monitor the live UI for user feedback; restore the rollback archive and restart only `atlas-web.service` if reversal is required.
