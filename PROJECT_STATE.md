@@ -11,8 +11,13 @@
   radio activity separately from collector heartbeat health.
 - Validation — focused tests pending; pytest is unavailable in this session.
   Python syntax and diff checks remain to be run.
-- Next — run the server test suite in the documented environment, then wire
-  Discord alerts to status transitions if that integration is in scope.
+- Release evidence — commit `8022ec8` was pushed to
+  `origin/codex/ui-scale-140`. Deployment was blocked because this session
+  cannot write `/opt/atlas/server/src`; rollback archive creation succeeded,
+  but the synchronized server source and `atlas-api.service` restart did not
+  occur. No collector or MUX service was touched.
+- Next — run the privileged server sync/restart, then verify `/api/v1/healthz`
+  and `/api/v1/observer-health`; Discord alerts remain a separate follow-up.
 
 2026-12-17 · Simple Map collector legend marker
 
