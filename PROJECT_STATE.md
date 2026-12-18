@@ -29,6 +29,14 @@
   receive server receipt timestamps.
 - Next — commit and redeploy this startup-safe correction, then verify the API.
 
+2026-12-18 · Observer RF quiet state
+
+- Decision — direct RF evidence is recent for 30 minutes; a healthy collector
+  without that evidence is explicitly `RF QUIET`.
+- Changed — server status now distinguishes `online`, `rf_quiet`, `degraded`,
+  and `offline`; the observer panel exposes the new state.
+- Next — run focused tests and deploy the server/UI changes after approval.
+
 2026-12-17 · Simple Map collector legend marker
 
 - Decision — the legend should use the same diamond shape for collectors as the

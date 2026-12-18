@@ -11,6 +11,12 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Observer RF quiet threshold
+
+- Changed recent RF activity from one hour to 30 minutes.
+- Healthy collectors without recent RF evidence now receive an explicit
+  `RF QUIET` observer status while offline and degraded remain separate.
+
 ### Observer liveness and radio health
 
 - Base collector liveness on the server receipt time of heartbeats, preventing

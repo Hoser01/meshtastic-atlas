@@ -313,7 +313,7 @@ def test_observer_health_uses_server_receipt_time_for_future_heartbeat(tmp_path)
     with TestClient(create_app(tmp_path / "atlas.db", ingest_token="secret")) as client:
         assert client.post("/api/v1/events", json=heartbeat, headers={"X-Atlas-Ingest-Token": "secret"}).status_code == 202
         health = client.get("/api/v1/observer-health").json()[0]
-        assert health["status"] == "online"
+        assert health["status"] == "rf_quiet"
         assert health["heartbeat_age_seconds"] < 5
         assert health["radio_status"] == "quiet"
 

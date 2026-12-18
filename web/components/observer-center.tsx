@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Antenna, MapPin, RadioTower, RefreshCw, Search, Server, TriangleAlert, X } from "lucide-react";
+import { Antenna, MapPin, RadioTower, RefreshCw, Search, Server, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type ObserverHealth = {
@@ -17,7 +17,7 @@ type ObserverHealth = {
   heartbeat_age_seconds?: number | null;
   rf_activity_age_seconds?: number | null;
   radio_status?: "active" | "quiet" | "mux_disconnected";
-  status: "online" | "degraded" | "offline";
+  status: "online" | "rf_quiet" | "degraded" | "offline";
   node_id?: string | null;
   short_name?: string | null;
   long_name?: string | null;
@@ -44,10 +44,6 @@ const durationLabel = (seconds?: number | null) => {
 const observerName = (row: ObserverHealth) => row.short_name && row.long_name
   ? `[${row.short_name}] ${row.long_name}`
   : row.long_name || row.short_name || row.observer_id;
-
-const isRfQuiet = (row: ObserverHealth, asOf: number) => row.status === "online" && (
-  !row.last_rf_observation || asOf - new Date(row.last_rf_observation).getTime() > 60 * 60_000
-);
 
 export function ObserverCenter({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<ObserverHealth[]>([]);
@@ -86,7 +82,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
   }, []);
 
   const sorted = useMemo(() => {
-    const rank = { degraded: 0, offline: 1, online: 2 };
+    const rank = { degraded: 0, offline: 1, rf_quiet: 2, online: 3 };
     const needle = query.trim().toLowerCase();
     return rows.filter((row) => `${row.observer_id} ${row.node_id ?? ""} ${row.short_name ?? ""} ${row.long_name ?? ""}`.toLowerCase().includes(needle))
       .sort((a, b) => rank[a.status] - rank[b.status] || observerName(a).localeCompare(observerName(b)));
@@ -94,9 +90,10 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
   const selected = rows.find((row) => row.observer_id === selectedId) ?? sorted[0] ?? null;
   const counts = {
     online: rows.filter((row) => row.status === "online").length,
+    rfQuiet: rows.filter((row) => row.status === "rf_quiet").length,
     degraded: rows.filter((row) => row.status === "degraded").length,
     offline: rows.filter((row) => row.status === "offline").length,
-    rfActive: rows.filter((row) => row.last_rf_observation && asOf - new Date(row.last_rf_observation).getTime() <= 60 * 60_000).length,
+    rfActive: rows.filter((row) => row.last_rf_observation && asOf - new Date(row.last_rf_observation).getTime() <= 30 * 60_000).length,
     queued: rows.reduce((sum, row) => sum + (row.delivery_queue_depth ?? 0), 0),
     warnings: rows.reduce((sum, row) => sum + (row.errors_24h ?? 0), 0),
   };
@@ -113,6 +110,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
       <div className="observer-summary">
         <span><small>REGISTERED</small><strong>{rows.length}</strong></span>
         <span className="online"><small>ONLINE</small><strong>{counts.online}</strong></span>
+        <span className="rf-quiet"><small>RF QUIET</small><strong>{counts.rfQuiet}</strong></span>
         <span className="degraded"><small>DEGRADED</small><strong>{counts.degraded}</strong></span>
         <span className="offline"><small>OFFLINE</small><strong>{counts.offline}</strong></span>
         <span><small>RF ACTIVE · 1H</small><strong>{counts.rfActive}</strong></span>
@@ -130,7 +128,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
             {!loading && !error && sorted.map((row) => <button key={row.observer_id} className={selected?.observer_id === row.observer_id ? "active" : ""} onClick={() => setSelectedId(row.observer_id)}>
               <i className={`observer-health-dot ${row.status}`} />
               <span><strong>{observerName(row)}</strong><small>{row.observer_id} · {row.node_id ?? "NODE ID UNKNOWN"}</small></span>
-              <em>{row.status === "online" && isRfQuiet(row, asOf) ? "QUIET" : row.status.toUpperCase()}</em>
+              <em>{row.status.replace("_", " ").toUpperCase()}</em>
               <time>{ageLabel(row.last_heartbeat, asOf)}</time>
             </button>)}
             {!loading && !error && !sorted.length && <div className="observer-empty">NO OBSERVERS MATCH</div>}
@@ -144,7 +142,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
               <span><small>{selected.observer_id}</small><h3>{observerName(selected)}</h3><code>{selected.node_id ?? "NODE ID UNKNOWN"}</code></span>
               <b className={`observer-status-badge ${selected.status}`}>{selected.status.toUpperCase()}</b>
             </div>
-            {isRfQuiet(selected, asOf) && <div className="observer-quiet-note"><Activity size={14} /><span><b>COLLECTOR HEALTHY · RF QUIET</b>No unique RF observation has arrived within the last hour.</span></div>}
+            {selected.status === "rf_quiet" && <div className="observer-quiet-note"><Activity size={14} /><span><b>COLLECTOR HEALTHY · RF QUIET</b>No unique RF observation has arrived within the last 30 minutes.</span></div>}
             <h4>CONNECTION</h4>
             <div className="observer-metrics">
               <span><small>LAST HEARTBEAT</small><strong>{ageLabel(selected.last_heartbeat, asOf)}</strong><em>{selected.last_heartbeat ? new Date(selected.last_heartbeat).toLocaleString() : "Never connected"}</em></span>
@@ -167,7 +165,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
           </> : <div className="observer-empty-detail"><RadioTower size={26} /><span>Select an observer to inspect its health.</span></div>}
         </article>
       </div>
-      <footer className="observer-center-footer"><span><i className="observer-health-dot online" /> Online</span><span><i className="observer-health-dot degraded" /> Degraded</span><span><i className="observer-health-dot offline" /> Offline</span><p>Automatically refreshes every 15 seconds</p></footer>
+      <footer className="observer-center-footer"><span><i className="observer-health-dot online" /> Online</span><span><i className="observer-health-dot rf_quiet" /> RF quiet</span><span><i className="observer-health-dot degraded" /> Degraded</span><span><i className="observer-health-dot offline" /> Offline</span><p>Automatically refreshes every 15 seconds</p></footer>
     </section>
   </div>;
 }
