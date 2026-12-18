@@ -153,7 +153,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
             <h4>DELIVERY & RF</h4>
             <div className="observer-metrics">
               <span><small>DELIVERY QUEUE</small><strong className={(selected.delivery_queue_depth ?? 0) > 0 ? "warn" : "good"}>{selected.delivery_queue_depth ?? "—"}</strong><em>Events waiting for ATLAS</em></span>
-              <span><small>RADIO ACTIVITY</small><strong>{selected.radio_status?.replace("_", " ").toUpperCase() ?? "—"}</strong><em>{ageLabel(selected.last_rf_observation, asOf)} · unique direct reception</em></span>
+              <span><small>LAST RF OBSERVATION</small><strong className={selected.status === "rf_quiet" ? "warn" : ""}>{ageLabel(selected.last_rf_observation, asOf)}</strong><em>{selected.radio_status?.replace("_", " ").toUpperCase() ?? "—"} · unique direct reception</em></span>
               <span><small>WARNINGS · 24H</small><strong className={(selected.errors_24h ?? 0) > 0 ? "warn" : "good"}>{selected.errors_24h ?? 0}</strong><em>Collector connection errors</em></span>
               <span><small>HEARTBEAT AGE</small><strong>{selected.heartbeat_age_seconds == null ? "—" : `${Math.round(selected.heartbeat_age_seconds)}s`}</strong><em>Offline after 180 seconds</em></span>
             </div>

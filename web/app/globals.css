@@ -332,3 +332,4 @@ button { color:inherit; }
 :root[data-theme="light"] .network-node-row.selected { background:rgba(216,93,8,.1); }
 :root[data-theme="light"] .network-node-copy strong { color:#19343b; }
 @media(max-width:760px){.packet-evidence-card{width:calc(100vw - 20px);max-height:calc(100dvh - 80px)}.packet-evidence-heading{align-items:flex-start;flex-direction:column}.packet-evidence-nav{width:100%;justify-content:space-between}}
+.observer-health-dot.rf_quiet{background:#f5d547;color:#f5d547}.observer-directory-list button:has(.rf_quiet) em{color:#f5d547}.observer-center-icon.rf_quiet{color:#f5d547;border-color:#f5d54755;background:#f5d5470c}.observer-status-badge.rf_quiet{color:#f5d547;border-color:#f5d54755;background:#f5d5470c}.observer-quiet-note{border-color:#f5d54745;background:#f5d5470a;color:#f5d547}.observer-metrics strong.warn{color:#f5d547}
