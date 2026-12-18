@@ -39,6 +39,19 @@
   `deploy/WEB-DEPLOYMENT.md`, then verify the service start time and the mobile
   panel bundle marker.
 
+2026-12-18 · Observer alerting ownership handoff
+
+- Decision — Atlas owns the observer-health contract; ArrBot owns Discord
+  alert delivery; the infrastructure-dashboard project owns dashboard
+  presentation and refresh. Do not duplicate the status rules in consumers.
+- Changed — added `docs/ALERTING_HANDOFF.md` with the current heartbeat, MUX,
+  RF-quiet, timeout, recovery, and synthetic-test contract.
+- Correction — recent RF is one hour. The earlier 30-minute wording below is
+  historical and no longer describes the production rule.
+- Next — inspect the ArrBot Discord adapter and the dashboard refresh/receive
+  path against the handoff, using synthetic observer states and no physical
+  collector or MUX changes.
+
 2026-12-18 · Central observer liveness and radio health separation
 
 - Decision — keep physical collectors and MUX deployments unchanged; central
@@ -70,7 +83,7 @@
 
 2026-12-18 · Observer RF quiet state
 
-- Decision — direct RF evidence is recent for 30 minutes; a healthy collector
+- Decision — direct RF evidence is recent for one hour; a healthy collector
   without that evidence is explicitly `RF QUIET`.
 - Changed — server status now distinguishes `online`, `rf_quiet`, `degraded`,
   and `offline`; the observer panel exposes the new state.

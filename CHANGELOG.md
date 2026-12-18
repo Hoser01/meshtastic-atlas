@@ -20,6 +20,13 @@ and rollback archives stay on the server and are not committed.
 - Added the server-only runtime configuration procedure and required web
   service restart evidence to `deploy/WEB-DEPLOYMENT.md`.
 
+### Observer alerting handoff
+
+- Documented the Atlas observer-health contract and split ownership between
+  Atlas, ArrBot Discord delivery, and the infrastructure dashboard.
+- Corrected the operational documentation to state that recent RF means one
+  hour; the previous 30-minute entry is historical.
+
 ### Observer and node-evidence usability
 
 - Restored the recent RF threshold to one hour.
