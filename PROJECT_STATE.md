@@ -37,6 +37,26 @@
   and `offline`; the observer panel exposes the new state.
 - Next — run focused tests and deploy the server/UI changes after approval.
 
+2026-12-18 · Deployment and Observer-panel failure lessons
+
+- Release evidence — the RF-quiet styling is live after rebuilding the
+  installed `/opt/atlas/web/dist` bundle and restarting `atlas-web.service`.
+  The public site returned HTTP 200.
+- Failure recorded — source synchronization alone did not update the active
+  web bundle; future web releases must verify bundle timestamps/content and
+  confirm the service main PID/start time changed after restart.
+- Failure recorded — the first RF-quiet panel build omitted the `Activity`
+  icon import. The panel crashed only when an RF-quiet observer was selected.
+  Future UI releases must run a production build and exercise newly reachable
+  conditional states, not only the default page.
+- Failure recorded — the first observer database migration bulk-updated the
+  historical events table during API startup and left port 18081 unavailable.
+  Future migrations must avoid large startup rewrites; use bounded/background
+  maintenance or read-time fallbacks and verify the readiness endpoint after
+  restart.
+- Decision — deployment evidence must include source-to-bundle marker checks,
+  service readiness, and one conditional UI smoke check before declaring go-live.
+
 2026-12-17 · Simple Map collector legend marker
 
 - Decision — the legend should use the same diamond shape for collectors as the
