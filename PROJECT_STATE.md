@@ -1,5 +1,29 @@
 # ATLAS handoff
 
+2026-12-18 · Web deployment deleted runtime map configuration
+
+- Failure — the mobile evidence deployment used a source-to-install
+  `rsync --delete`. The source checkout did not contain the production-only
+  map API environment file, so the sync removed that file from `/opt/atlas/web`
+  before rebuilding. The map key was runtime configuration, not application
+  source, and must never be managed by a destructive source mirror.
+- Guardrail — deployment must preserve all runtime environment/configuration
+  files explicitly, or build from source and inject production configuration
+  from a root-owned service environment at runtime. A deployment preflight must
+  list protected runtime files and fail if any would be deleted; `rsync
+  --delete` must not be used against a directory containing secrets unless
+  every protected path is excluded and verified.
+- Verification — after deployment, check that the expected map configuration is
+  present without printing its value, rebuild/restart only the web service, and
+  exercise map initialization from the public site. Rollback archives must not
+  be treated as a substitute for secret management.
+- Security follow-up — audit legacy deployment/repair scripts for embedded
+  credentials and rotate any credential found there through the normal secret
+  owner. Do not commit credentials or place them in the source checkout.
+- Next — repair the missing production map configuration through the approved
+  secret-management path, then replace the deployment wrapper's unguarded
+  mirror with a protected-config deployment procedure.
+
 2026-12-18 · Central observer liveness and radio health separation
 
 - Decision — keep physical collectors and MUX deployments unchanged; central

@@ -11,6 +11,13 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Deployment safety
+
+- Documented a production incident where a destructive web source sync removed
+  a production-only map API configuration file. Runtime secrets must be
+  preserved outside the source mirror, validated without exposing values, and
+  injected through the service environment.
+
 ### Observer and node-evidence usability
 
 - Restored the recent RF threshold to one hour.
