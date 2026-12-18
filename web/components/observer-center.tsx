@@ -1,6 +1,6 @@
 "use client";
 
-import { Antenna, MapPin, RadioTower, RefreshCw, Search, Server, TriangleAlert, X } from "lucide-react";
+import { Activity, Antenna, MapPin, RadioTower, RefreshCw, Search, Server, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type ObserverHealth = {
