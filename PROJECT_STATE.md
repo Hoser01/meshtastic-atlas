@@ -24,6 +24,21 @@
   secret-management path, then replace the deployment wrapper's unguarded
   mirror with a protected-config deployment procedure.
 
+2026-12-18 · Map key restored; web process restart pending
+
+- Restored — regenerated `/opt/atlas/web/.env.local` from the protected legacy
+  map source without displaying the key, and rebuilt the installed web bundle.
+- Finding — the panel still appeared unchanged because `atlas-web.service`
+  could not be restarted from the non-root session; the active process may
+  still be serving the previous bundle.
+- Decision — document `/etc/atlas/atlas-web.env` as the durable server-only
+  location, migrate the restored value there, remove the temporary web-local
+  file, and load it through the service environment. Keep the key out of Git
+  and out of `rsync --delete` source trees.
+- Next — run the root-only migration and restart command in
+  `deploy/WEB-DEPLOYMENT.md`, then verify the service start time and the mobile
+  panel bundle marker.
+
 2026-12-18 · Central observer liveness and radio health separation
 
 - Decision — keep physical collectors and MUX deployments unchanged; central

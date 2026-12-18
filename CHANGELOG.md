@@ -17,6 +17,8 @@ and rollback archives stay on the server and are not committed.
   a production-only map API configuration file. Runtime secrets must be
   preserved outside the source mirror, validated without exposing values, and
   injected through the service environment.
+- Added the server-only runtime configuration procedure and required web
+  service restart evidence to `deploy/WEB-DEPLOYMENT.md`.
 
 ### Observer and node-evidence usability
 
