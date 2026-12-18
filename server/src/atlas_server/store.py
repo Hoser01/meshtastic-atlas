@@ -67,7 +67,8 @@ CREATE TABLE IF NOT EXISTS events (
     event_type TEXT NOT NULL,
     observer_id TEXT NOT NULL,
     observed_at TEXT NOT NULL,
-    raw_event TEXT NOT NULL
+    raw_event TEXT NOT NULL,
+    received_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_time_idx
 ON events(observed_at DESC);
@@ -327,6 +328,7 @@ class AtlasStore:
         self._mqtt_packet_count: tuple[float, int] | None = None
         self._ensure_node_metadata_columns()
         self._ensure_node_summary_columns()
+        self._ensure_event_columns()
         self._normalize_mqtt_provenance()
         self._backfill_coverage_evidence()
         self._backfill_node_summaries()
@@ -509,6 +511,19 @@ class AtlasStore:
             )
         self.connection.commit()
 
+    def _ensure_event_columns(self) -> None:
+        columns = {row[1] for row in self.connection.execute("PRAGMA table_info(events)")}
+        if "received_at" not in columns:
+            self.connection.execute("ALTER TABLE events ADD COLUMN received_at TEXT")
+            self.connection.execute(
+                """UPDATE events SET received_at = CASE
+                    WHEN observed_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                    THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-181 seconds')
+                    ELSE observed_at END
+                WHERE received_at IS NULL"""
+            )
+            self.connection.commit()
+
     def _normalize_mqtt_provenance(self) -> None:
         """Keep detailed MQTT classification while exposing stable UI provenance."""
         self.connection.execute(
@@ -612,6 +627,9 @@ class AtlasStore:
         """Ingest once by event_id. Return False when the event is a duplicate."""
         with self.lock:
             validate_event(event)
+            received_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace(
+                "+00:00", "Z"
+            )
             self._mark_historical_mqtt_replay(event)
             if event.get("event") == "private_message":
                 accepted = self._ingest_private_message(event)
@@ -673,13 +691,16 @@ class AtlasStore:
                         self.connection.commit()
                         return False
             cursor = self.connection.execute(
-                "INSERT OR IGNORE INTO events VALUES (?, ?, ?, ?, ?)",
+                """INSERT OR IGNORE INTO events
+                    (event_id, event_type, observer_id, observed_at, raw_event, received_at)
+                 VALUES (?, ?, ?, ?, ?, ?)""",
                 (
                     event["event_id"],
                     event["event"],
                     event["observer_id"],
                     event["observed_at"],
                     raw,
+                    received_at,
                 ),
             )
             # Preserve replayed broker evidence in the lossless archive, but do not let an old
@@ -1709,6 +1730,7 @@ class AtlasStore:
             rows = connection.execute(
                 """
                 SELECT e.observer_id, e.observed_at AS last_heartbeat,
+                       e.received_at AS last_heartbeat_received_at,
                        json_extract(e.raw_event, '$.observer_node_num') AS observer_node_num,
                        json_extract(e.raw_event, '$.mux_connected') AS mux_connected,
                        json_extract(e.raw_event, '$.delivery_queue_depth') AS delivery_queue_depth,
@@ -1727,10 +1749,10 @@ class AtlasStore:
                           )) AS errors_24h
                 FROM events e
                 JOIN (
-                    SELECT observer_id, max(observed_at) AS latest
+                    SELECT observer_id, max(received_at) AS latest
                     FROM events WHERE event_type='collector_heartbeat'
                     GROUP BY observer_id
-                ) newest ON newest.observer_id=e.observer_id AND newest.latest=e.observed_at
+                ) newest ON newest.observer_id=e.observer_id AND newest.latest=e.received_at
                 WHERE e.event_type='collector_heartbeat'
                 ORDER BY e.observer_id
                 """

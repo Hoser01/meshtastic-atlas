@@ -11,6 +11,14 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Observer liveness and radio health
+
+- Base collector liveness on the server receipt time of heartbeats, preventing
+  future-dated observer clocks from keeping a disconnected collector online.
+- Expose radio activity separately as active, quiet, or MUX disconnected so a
+  live Raspberry Pi with a disconnected radio is not mistaken for a healthy RF
+  observer.
+
 ### Simple Map collector legend marker
 
 - Updated the collector legend marker to use the same diamond shape as collector

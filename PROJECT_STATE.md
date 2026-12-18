@@ -1,5 +1,19 @@
 # ATLAS handoff
 
+2026-12-18 · Central observer liveness and radio health separation
+
+- Decision — keep physical collectors and MUX deployments unchanged; central
+  Atlas now determines collector liveness from server receipt time and reports
+  RF activity independently.
+- Changed — added an event receipt timestamp with safe migration/backfill,
+  changed observer-health expiry to use it, and exposed `radio_status` as
+  `active`, `quiet`, or `mux_disconnected`. The observer panel now displays
+  radio activity separately from collector heartbeat health.
+- Validation — focused tests pending; pytest is unavailable in this session.
+  Python syntax and diff checks remain to be run.
+- Next — run the server test suite in the documented environment, then wire
+  Discord alerts to status transitions if that integration is in scope.
+
 2026-12-17 · Simple Map collector legend marker
 
 - Decision — the legend should use the same diamond shape for collectors as the

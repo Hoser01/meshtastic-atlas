@@ -297,6 +297,27 @@ def test_file_backed_observer_token_and_health(tmp_path, monkeypatch) -> None:
         assert health["delivery_queue_depth"] == 0
 
 
+def test_observer_health_uses_server_receipt_time_for_future_heartbeat(tmp_path) -> None:
+    heartbeat = {
+        "schema_version": 1,
+        "event_id": "z" * 32,
+        "event": "collector_heartbeat",
+        "observer_id": "PRBS",
+        "observer_node_num": 123,
+        "observer_node_id": "!0000007b",
+        "observed_at": "2099-01-01T00:00:00Z",
+        "source": "UNKNOWN",
+        "mux_connected": True,
+        "delivery_queue_depth": 0,
+    }
+    with TestClient(create_app(tmp_path / "atlas.db", ingest_token="secret")) as client:
+        assert client.post("/api/v1/events", json=heartbeat, headers={"X-Atlas-Ingest-Token": "secret"}).status_code == 202
+        health = client.get("/api/v1/observer-health").json()[0]
+        assert health["status"] == "online"
+        assert health["heartbeat_age_seconds"] < 5
+        assert health["radio_status"] == "quiet"
+
+
 def test_measured_coverage_api_includes_distance_and_age(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv(
         "ATLAS_OBSERVER_CONFIG",

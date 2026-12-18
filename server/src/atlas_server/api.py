@@ -297,7 +297,7 @@ def create_app(
             row = rows.setdefault(observer_id, {"observer_id": observer_id, "last_heartbeat": None})
             row.update({key: value for key, value in configured.items() if key not in row})
         for row in rows.values():
-            timestamp = row.get("last_heartbeat")
+            timestamp = row.get("last_heartbeat_received_at")
             age = None
             if timestamp:
                 age = max(
@@ -307,6 +307,21 @@ def create_app(
                     ).total_seconds(),
                 )
             row["heartbeat_age_seconds"] = age
+            rf_timestamp = row.get("last_rf_observation")
+            rf_age = None
+            if rf_timestamp:
+                rf_age = max(
+                    0.0,
+                    (now - datetime.fromisoformat(rf_timestamp.replace("Z", "+00:00"))).total_seconds(),
+                )
+            row["rf_activity_age_seconds"] = rf_age
+            row["radio_status"] = (
+                "mux_disconnected"
+                if not row.get("mux_connected")
+                else "active"
+                if rf_age is not None and rf_age <= 3600
+                else "quiet"
+            )
             row["status"] = (
                 "offline"
                 if age is None or age > 180
