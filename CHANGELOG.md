@@ -11,6 +11,14 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Observer and node-evidence usability
+
+- Restored the recent RF threshold to one hour.
+- Added an index and legacy-safe latest-heartbeat query path for faster
+  observer health loading.
+- Corrected mobile node-evidence bounds so the panel fits between the viewport
+  edges and safe-area inset.
+
 ### Observer RF quiet threshold
 
 - Changed recent RF activity from one hour to 30 minutes.

@@ -515,6 +515,12 @@ class AtlasStore:
         columns = {row[1] for row in self.connection.execute("PRAGMA table_info(events)")}
         if "received_at" not in columns:
             self.connection.execute("ALTER TABLE events ADD COLUMN received_at TEXT")
+        self.connection.execute(
+            """CREATE INDEX IF NOT EXISTS events_heartbeat_received_idx
+               ON events(observer_id, received_at DESC)
+               WHERE event_type='collector_heartbeat'"""
+        )
+        if "received_at" not in columns:
             self.connection.commit()
 
     def _normalize_mqtt_provenance(self) -> None:
@@ -1742,11 +1748,25 @@ class AtlasStore:
                           )) AS errors_24h
                 FROM events e
                 JOIN (
-                    SELECT observer_id, max(coalesce(received_at, observed_at)) AS latest
-                    FROM events WHERE event_type='collector_heartbeat'
+                    SELECT observer_id, max(received_at) AS latest
+                    FROM events
+                    WHERE event_type='collector_heartbeat' AND received_at IS NOT NULL
                     GROUP BY observer_id
+                    UNION ALL
+                    SELECT legacy.observer_id, max(legacy.observed_at) AS latest
+                    FROM events legacy
+                    WHERE legacy.event_type='collector_heartbeat'
+                      AND legacy.received_at IS NULL
+                      AND NOT EXISTS (
+                          SELECT 1 FROM events current
+                          WHERE current.event_type='collector_heartbeat'
+                            AND current.observer_id=legacy.observer_id
+                            AND current.received_at IS NOT NULL
+                      )
+                    GROUP BY legacy.observer_id
                 ) newest ON newest.observer_id=e.observer_id
-                    AND newest.latest=coalesce(e.received_at, e.observed_at)
+                    AND ((e.received_at IS NOT NULL AND newest.latest=e.received_at)
+                         OR (e.received_at IS NULL AND newest.latest=e.observed_at))
                 WHERE e.event_type='collector_heartbeat'
                 ORDER BY e.observer_id
                 """

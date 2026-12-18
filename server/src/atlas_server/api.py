@@ -318,7 +318,7 @@ def create_app(
                 "mux_disconnected"
                 if not row.get("mux_connected")
                 else "active"
-                if rf_age is not None and rf_age <= 1800
+                if rf_age is not None and rf_age <= 3600
                 else "quiet"
             )
             row["status"] = (
@@ -327,7 +327,7 @@ def create_app(
                 else "degraded"
                 if not row.get("mux_connected") or row.get("delivery_queue_depth", 0) > 0
                 else "rf_quiet"
-                if rf_age is None or rf_age > 1800
+                if rf_age is None or rf_age > 3600
                 else "online"
             )
         return sorted(rows.values(), key=lambda row: row["observer_id"])

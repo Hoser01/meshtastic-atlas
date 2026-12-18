@@ -93,7 +93,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
     rfQuiet: rows.filter((row) => row.status === "rf_quiet").length,
     degraded: rows.filter((row) => row.status === "degraded").length,
     offline: rows.filter((row) => row.status === "offline").length,
-    rfActive: rows.filter((row) => row.last_rf_observation && asOf - new Date(row.last_rf_observation).getTime() <= 30 * 60_000).length,
+    rfActive: rows.filter((row) => row.last_rf_observation && asOf - new Date(row.last_rf_observation).getTime() <= 60 * 60_000).length,
     queued: rows.reduce((sum, row) => sum + (row.delivery_queue_depth ?? 0), 0),
     warnings: rows.reduce((sum, row) => sum + (row.errors_24h ?? 0), 0),
   };
@@ -142,7 +142,7 @@ export function ObserverCenter({ onClose }: { onClose: () => void }) {
               <span><small>{selected.observer_id}</small><h3>{observerName(selected)}</h3><code>{selected.node_id ?? "NODE ID UNKNOWN"}</code></span>
               <b className={`observer-status-badge ${selected.status}`}>{selected.status.toUpperCase()}</b>
             </div>
-            {selected.status === "rf_quiet" && <div className="observer-quiet-note"><Activity size={14} /><span><b>COLLECTOR HEALTHY · RF QUIET</b>No unique RF observation has arrived within the last 30 minutes.</span></div>}
+            {selected.status === "rf_quiet" && <div className="observer-quiet-note"><Activity size={14} /><span><b>COLLECTOR HEALTHY · RF QUIET</b>No unique RF observation has arrived within the last hour.</span></div>}
             <h4>CONNECTION</h4>
             <div className="observer-metrics">
               <span><small>LAST HEARTBEAT</small><strong>{ageLabel(selected.last_heartbeat, asOf)}</strong><em>{selected.last_heartbeat ? new Date(selected.last_heartbeat).toLocaleString() : "Never connected"}</em></span>

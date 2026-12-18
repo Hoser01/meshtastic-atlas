@@ -57,6 +57,14 @@
 - Decision — deployment evidence must include source-to-bundle marker checks,
   service readiness, and one conditional UI smoke check before declaring go-live.
 
+2026-12-18 · Observer load and mobile evidence follow-up
+
+- Decision — recent RF is one hour; RF quiet remains a collector-health state.
+- Changed — optimized latest-heartbeat selection with a receipt-time index and
+  legacy fallback, and constrained mobile node evidence to the viewport with
+  safe-area-aware bounds.
+- Next — run server/web checks and deploy after review.
+
 2026-12-17 · Simple Map collector legend marker
 
 - Decision — the legend should use the same diamond shape for collectors as the
