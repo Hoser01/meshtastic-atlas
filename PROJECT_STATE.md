@@ -19,6 +19,16 @@
 - Next — run the privileged server sync/restart, then verify `/api/v1/healthz`
   and `/api/v1/observer-health`; Discord alerts remain a separate follow-up.
 
+2026-12-18 · Deployment startup migration correction
+
+- Finding — the first server deployment became active but never opened port
+  18081 because its startup migration attempted a bulk update of the large
+  historical events table.
+- Changed — removed the bulk backfill; existing rows use a read-time fallback,
+  future-dated historical timestamps fail closed, and only newly ingested rows
+  receive server receipt timestamps.
+- Next — commit and redeploy this startup-safe correction, then verify the API.
+
 2026-12-17 · Simple Map collector legend marker
 
 - Decision — the legend should use the same diamond shape for collectors as the

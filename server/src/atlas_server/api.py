@@ -300,12 +300,11 @@ def create_app(
             timestamp = row.get("last_heartbeat_received_at")
             age = None
             if timestamp:
-                age = max(
-                    0.0,
-                    (
-                        now - datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-                    ).total_seconds(),
-                )
+                parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+                age = (now - parsed).total_seconds()
+                # Historical rows predate server receipt timestamps. A future
+                # client timestamp must fail closed instead of looking live.
+                age = 181.0 if age < 0 else age
             row["heartbeat_age_seconds"] = age
             rf_timestamp = row.get("last_rf_observation")
             rf_age = None

@@ -515,13 +515,6 @@ class AtlasStore:
         columns = {row[1] for row in self.connection.execute("PRAGMA table_info(events)")}
         if "received_at" not in columns:
             self.connection.execute("ALTER TABLE events ADD COLUMN received_at TEXT")
-            self.connection.execute(
-                """UPDATE events SET received_at = CASE
-                    WHEN observed_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-                    THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-181 seconds')
-                    ELSE observed_at END
-                WHERE received_at IS NULL"""
-            )
             self.connection.commit()
 
     def _normalize_mqtt_provenance(self) -> None:
@@ -1730,7 +1723,7 @@ class AtlasStore:
             rows = connection.execute(
                 """
                 SELECT e.observer_id, e.observed_at AS last_heartbeat,
-                       e.received_at AS last_heartbeat_received_at,
+                       coalesce(e.received_at, e.observed_at) AS last_heartbeat_received_at,
                        json_extract(e.raw_event, '$.observer_node_num') AS observer_node_num,
                        json_extract(e.raw_event, '$.mux_connected') AS mux_connected,
                        json_extract(e.raw_event, '$.delivery_queue_depth') AS delivery_queue_depth,
@@ -1749,10 +1742,11 @@ class AtlasStore:
                           )) AS errors_24h
                 FROM events e
                 JOIN (
-                    SELECT observer_id, max(received_at) AS latest
+                    SELECT observer_id, max(coalesce(received_at, observed_at)) AS latest
                     FROM events WHERE event_type='collector_heartbeat'
                     GROUP BY observer_id
-                ) newest ON newest.observer_id=e.observer_id AND newest.latest=e.received_at
+                ) newest ON newest.observer_id=e.observer_id
+                    AND newest.latest=coalesce(e.received_at, e.observed_at)
                 WHERE e.event_type='collector_heartbeat'
                 ORDER BY e.observer_id
                 """
