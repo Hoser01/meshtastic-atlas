@@ -1,5 +1,21 @@
 # ATLAS handoff
 
+2026-12-19 · Unified messaging scale and OpenGraph previews
+
+- Changed — made the messaging text slider affect the full message window while
+  retaining Atlas's 100% typography baseline; added server-side OpenGraph/Twitter
+  metadata enrichment for URL cards.
+- Guardrails — preview fetching permits only public HTTP(S) targets, rejects
+  credentials/private or reserved addresses, limits redirects to three, times
+  out after five seconds, and caps HTML reads at 512 KiB. Failed fetches retain
+  the existing hostname/path fallback.
+- Validation — focused messaging ESLint has no errors, web production build
+  passed, Python source compilation passed, and server pytest could not run in
+  this checkout because pytest and the server virtualenv are unavailable.
+- Deployment — pending after commit and production API/web smoke checks.
+- Next — deploy the web and API changes with protected-config-safe procedures,
+  then verify the slider markers, preview endpoint, service readiness, and rollback paths.
+
 2026-12-19 · Unified messaging responsive/live improvements
 
 - Changed — the messaging page now uses a mobile channel selector, SSE-triggered

@@ -5,6 +5,7 @@ import { CSSProperties, useEffect, useMemo, useState } from "react";
 
 type Reception = { observer_id: string; observed_at: string; source: string; rx_rssi?: number | null; rx_snr?: number | null };
 type Message = { message_id: string; channel_name: string; message_text: string; from_node: number; from_short_name?: string | null; from_long_name?: string | null; last_seen: string; receptions: Reception[] };
+type LinkPreview = { url: string; title?: string | null; description?: string | null; image?: string | null };
 type Transport = "both" | "rf" | "mqtt";
 const channels = ["Default", "LZMesh", "LZRF"];
 const API = () => (process.env.NEXT_PUBLIC_ATLAS_API_URL || window.location.origin).replace(/\/$/, "");
@@ -12,20 +13,33 @@ const sourceLabel = (source: Transport) => source === "both" ? "RF + MQTT" : sou
 const hasSource = (message: Message, source: Transport) => source === "both" || message.receptions.some((reception) => reception.source === (source === "rf" ? "RF_OBSERVED" : "MQTT_NETWORK"));
 const urlPattern = /https?:\/\/[^\s<]+/gi;
 
+function LinkPreviewCard({ url }: { url: string }) {
+  const [preview, setPreview] = useState<LinkPreview | null>(null);
+  useEffect(() => {
+    let closed = false;
+    void fetch(`${API()}/api/v1/link-preview?url=${encodeURIComponent(url)}`, { cache: "force-cache" })
+      .then((response) => response.ok ? response.json() as Promise<LinkPreview> : null)
+      .then((value) => { if (!closed && value) setPreview(value); })
+      .catch(() => undefined);
+    return () => { closed = true; };
+  }, [url]);
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return null; }
+  return <a className="message-link-preview" href={parsed.toString()} target="_blank" rel="noopener noreferrer">
+    {preview?.image && <img src={preview.image} alt="" loading="lazy" />}
+    <span className="message-link-preview-label">LINK PREVIEW</span>
+    <strong>{preview?.title || parsed.hostname}</strong>
+    <small>{preview?.description || (parsed.pathname === "/" ? "Open link" : parsed.pathname)}</small>
+  </a>;
+}
+
 function MessageBody({ text }: { text: string }) {
   const parts = text.split(urlPattern);
   const urls = text.match(urlPattern) || [];
   return <>
     <p>{parts.map((part, index) => <span key={`${part}-${index}`}>{part}{urls[index] && <a className="message-link" href={urls[index]} target="_blank" rel="noopener noreferrer">{urls[index]}</a>}</span>)}</p>
     {urls.map((value) => {
-      try {
-        const url = new URL(value);
-        return <a className="message-link-preview" href={url.toString()} target="_blank" rel="noopener noreferrer" key={value}>
-          <span className="message-link-preview-label">LINK PREVIEW</span>
-          <strong>{url.hostname}</strong>
-          <small>{url.pathname === "/" ? "Open link" : url.pathname}</small>
-        </a>;
-      } catch { return null; }
+      return <LinkPreviewCard url={value} key={value} />;
     })}
   </>;
 }

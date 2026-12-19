@@ -3,18 +3,25 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import hmac
+import ipaddress
 import json
 import logging
 import math
 import os
 import sqlite3
+import socket
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, closing
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +36,95 @@ from .live import LiveBroker
 from .store import AtlasStore, EventValidationError
 
 LOGGER = logging.getLogger(__name__)
+
+_LINK_PREVIEW_MAX_BYTES = 512 * 1024
+_LINK_PREVIEW_TIMEOUT_SECONDS = 5
+_LINK_PREVIEW_MAX_REDIRECTS = 3
+
+
+class _LinkPreviewParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.metadata: dict[str, str] = {}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() != "meta":
+            return
+        values = {key.lower(): value for key, value in attrs if value is not None}
+        key = (values.get("property") or values.get("name") or "").lower()
+        content = html.unescape((values.get("content") or "").strip())
+        if key in {"og:title", "og:description", "og:image", "twitter:title", "twitter:description", "twitter:image"} and content:
+            self.metadata.setdefault(key, content)
+
+
+def _validate_preview_url(value: str) -> str:
+    parsed = urllib.parse.urlsplit(value.strip())
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("only public http(s) URLs are allowed")
+    if parsed.username or parsed.password:
+        raise ValueError("URLs with credentials are not allowed")
+    try:
+        addresses = socket.getaddrinfo(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except (OSError, ValueError) as exc:
+        raise ValueError("URL host could not be resolved") from exc
+    if not addresses:
+        raise ValueError("URL host could not be resolved")
+    for address in addresses:
+        host = address[4][0]
+        ip = ipaddress.ip_address(host)
+        if any((ip.is_private, ip.is_loopback, ip.is_link_local, ip.is_reserved, ip.is_multicast, ip.is_unspecified)):
+            raise ValueError("private or reserved network targets are not allowed")
+    return urllib.parse.urlunsplit((parsed.scheme.lower(), parsed.netloc, parsed.path or "/", parsed.query, ""))
+
+
+class _SafePreviewRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self) -> None:
+        super().__init__()
+        self.redirects = 0
+
+    def redirect_request(self, request: urllib.request.Request, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> urllib.request.Request | None:
+        self.redirects += 1
+        if self.redirects > _LINK_PREVIEW_MAX_REDIRECTS:
+            raise urllib.error.HTTPError(newurl, code, "too many redirects", headers, fp)
+        safe_url = _validate_preview_url(newurl)
+        return super().redirect_request(request, fp, code, msg, headers, safe_url)
+
+
+def _fetch_link_preview(value: str) -> dict[str, str | None]:
+    url = _validate_preview_url(value)
+    result: dict[str, str | None] = {"url": url, "title": None, "description": None, "image": None}
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
+            "User-Agent": "ATLAS link preview/1.0",
+        },
+    )
+    opener = urllib.request.build_opener(_SafePreviewRedirectHandler())
+    try:
+        with opener.open(request, timeout=_LINK_PREVIEW_TIMEOUT_SECONDS) as response:
+            content_type = response.headers.get_content_type().lower()
+            if content_type not in {"text/html", "application/xhtml+xml"}:
+                return result
+            body = response.read(_LINK_PREVIEW_MAX_BYTES + 1)
+            if len(body) > _LINK_PREVIEW_MAX_BYTES:
+                return result
+            charset = response.headers.get_content_charset() or "utf-8"
+            parser = _LinkPreviewParser()
+            parser.feed(body.decode(charset, errors="replace"))
+            metadata = parser.metadata
+            result["title"] = metadata.get("og:title") or metadata.get("twitter:title")
+            result["description"] = metadata.get("og:description") or metadata.get("twitter:description")
+            image = metadata.get("og:image") or metadata.get("twitter:image")
+            if image:
+                image_url = urllib.parse.urljoin(response.url, image)
+                image_parts = urllib.parse.urlsplit(image_url)
+                if image_parts.scheme.lower() in {"http", "https"} and image_parts.hostname and not image_parts.username and not image_parts.password:
+                    result["image"] = urllib.parse.urlunsplit((image_parts.scheme.lower(), image_parts.netloc, image_parts.path or "/", image_parts.query, ""))
+    except (OSError, UnicodeError, ValueError, urllib.error.URLError):
+        # Link previews are best-effort; the client keeps its hostname/path fallback.
+        return result
+    return result
 
 
 def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -513,6 +609,14 @@ def create_app(
     @app.get("/api/v1/messages/channels")
     def message_channels() -> JSONResponse:
         return JSONResponse({"enabled": True, "channels": store.list_message_channels()}, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/v1/link-preview")
+    async def link_preview(url: str = Query(..., min_length=1, max_length=2048)) -> JSONResponse:
+        try:
+            preview = await run_in_threadpool(_fetch_link_preview, url)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return JSONResponse(preview, headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/api/v1/messages/{message_id}/receptions")
     def message_receptions(message_id: str) -> JSONResponse:

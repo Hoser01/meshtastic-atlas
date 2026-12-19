@@ -19,6 +19,10 @@ and rollback archives stay on the server and are not committed.
 - Added persisted text scaling, safe clickable URL previews, and green RF/purple MQTT labels.
 - Matched messaging text scaling to Atlas's 100% baseline and corrected same-origin navigation.
 - Published accepted private-message events to the live SSE broker.
+- Made the text slider scale the message cards' channel, sender, timestamp, body,
+  observation, and transport typography.
+- Added best-effort OpenGraph/Twitter metadata previews through a server-side
+  public-URL-only fetcher with redirect, timeout, response-size, and private-network guards.
 
 ### Deployment safety
 

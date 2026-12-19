@@ -173,6 +173,23 @@ button { color:inherit; }
 .message-controls,.message-feed{max-width:900px;margin:0 auto 18px}.message-controls{display:flex;align-items:center;gap:8px;padding:14px;border:1px solid #26343a;background:#080f13}.message-controls button{border:1px solid #26343a;background:#0b1519;color:#82969b;padding:8px 11px;cursor:pointer;font:700 10px ui-monospace,monospace}.message-controls button.selected{border-color:#45e06f;color:#d5eee5;background:#102319}.message-feed{display:grid;gap:10px}.message-card{padding:15px;border:1px solid #26343a;background:#080f13}.message-card header,.message-card footer{display:flex;justify-content:space-between;gap:12px;color:#71858a;font:10px ui-monospace,monospace}.message-card header span{color:#ff9a4d;font-weight:700}.message-card p{margin:14px 0;color:#f0faf5;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.message-card footer{justify-content:flex-start;flex-wrap:wrap;color:#71858a;font-size:9px}
 .message-sender{min-width:0;display:grid;gap:3px}.message-sender strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ff9a4d;font-size:10px}.message-sender small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a7b8bb;font:9px ui-monospace,monospace}.message-card header>div:last-child{display:grid;justify-items:end;gap:3px;flex:none}.message-card header time{color:#71858a}
 
+/* Messaging typography follows the shared Atlas scale. 1.4 is the 100% Atlas baseline. */
+.messages-shell .messages-heading h1{font-size:calc(clamp(25px,4vw,42px) * var(--ui-scale) / 1.4)}
+.messages-shell .messages-heading p{font-size:calc(16px * var(--ui-scale) / 1.4)}
+.messages-shell .messages-legend{font-size:calc(11px * var(--ui-scale) / 1.4)}
+.messages-shell .message-column-header h2{font-size:calc(22px * var(--ui-scale) / 1.4)}
+.messages-shell .message-column-header strong{font-size:calc(20px * var(--ui-scale) / 1.4)}
+.messages-shell .message-column-filters button,.messages-shell .mobile-channel-selector button{font-size:calc(10px * var(--ui-scale) / 1.4)}
+.messages-shell .message-card header,.messages-shell .message-card footer{font-size:calc(11px * var(--ui-scale) / 1.4)}
+.messages-shell .message-card p{font-size:calc(17px * var(--ui-scale) / 1.4)}
+.messages-shell .message-sender strong{font-size:calc(10px * var(--ui-scale) / 1.4)}
+.messages-shell .message-sender small{font-size:calc(9px * var(--ui-scale) / 1.4)}
+.messages-shell .message-link-preview-label{font-size:calc(9px * var(--ui-scale) / 1.4)}
+.messages-shell .message-link-preview strong{font-size:calc(13px * var(--ui-scale) / 1.4)}
+.messages-shell .message-link-preview small,.messages-shell .message-column-empty{font-size:calc(11px * var(--ui-scale) / 1.4)}
+.messages-shell .message-link-preview img{display:block;width:100%;max-height:180px;object-fit:cover;border:1px solid #27424b}
+:root[data-theme="light"] .messages-shell .message-link-preview img{border-color:#b9d9e0}
+
 /* Observer operations dashboard */
 .observer-backdrop{padding:82px 18px 18px}.observer-center{position:relative;width:min(1120px,100%);height:min(760px,calc(100dvh - 100px));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;background:rgba(7,8,13,.98)}
 .observer-center-heading{display:flex;align-items:center;gap:12px;padding:17px 48px 15px 20px;border-bottom:1px solid var(--line)}.observer-center-heading>span:nth-child(2){display:grid;gap:3px}.observer-center-heading small{color:#ff9140;font:700 calc(8px * var(--ui-scale)) ui-monospace,monospace;letter-spacing:.13em}.observer-center-heading h2{margin:0;font-size:calc(20px * var(--ui-scale));line-height:1.1}.observer-center-heading p{margin:0;color:#70858b;font:calc(8px * var(--ui-scale)) ui-monospace,monospace}.observer-center-heading>svg{margin-left:auto;color:#60777e}
