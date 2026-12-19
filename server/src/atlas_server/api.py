@@ -90,9 +90,9 @@ class _SafePreviewRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(request, fp, code, msg, headers, safe_url)
 
 
-def _fetch_link_preview(value: str) -> dict[str, str | None]:
+def _fetch_link_preview(value: str) -> dict[str, str | bool | None]:
     url = _validate_preview_url(value)
-    result: dict[str, str | None] = {"url": url, "title": None, "description": None, "image": None}
+    result: dict[str, str | bool | None] = {"url": url, "title": None, "description": None, "image": None, "unavailable": False}
     request = urllib.request.Request(
         url,
         headers={
@@ -105,9 +105,11 @@ def _fetch_link_preview(value: str) -> dict[str, str | None]:
         with opener.open(request, timeout=_LINK_PREVIEW_TIMEOUT_SECONDS) as response:
             content_type = response.headers.get_content_type().lower()
             if content_type not in {"text/html", "application/xhtml+xml"}:
+                result["unavailable"] = True
                 return result
             body = response.read(_LINK_PREVIEW_MAX_BYTES + 1)
             if len(body) > _LINK_PREVIEW_MAX_BYTES:
+                result["unavailable"] = True
                 return result
             charset = response.headers.get_content_charset() or "utf-8"
             parser = _LinkPreviewParser()
@@ -123,6 +125,7 @@ def _fetch_link_preview(value: str) -> dict[str, str | None]:
                     result["image"] = urllib.parse.urlunsplit((image_parts.scheme.lower(), image_parts.netloc, image_parts.path or "/", image_parts.query, ""))
     except (OSError, UnicodeError, ValueError, urllib.error.URLError):
         # Link previews are best-effort; the client keeps its hostname/path fallback.
+        result["unavailable"] = True
         return result
     return result
 
@@ -614,8 +617,8 @@ def create_app(
     async def link_preview(url: str = Query(..., min_length=1, max_length=2048)) -> JSONResponse:
         try:
             preview = await run_in_threadpool(_fetch_link_preview, url)
-        except ValueError as exc:
-            raise HTTPException(400, str(exc)) from exc
+        except ValueError:
+            preview = {"url": url.strip(), "title": None, "description": None, "image": None, "unavailable": True}
         return JSONResponse(preview, headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/api/v1/messages/{message_id}/receptions")

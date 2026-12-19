@@ -1,5 +1,21 @@
 # ATLAS handoff
 
+2026-12-19 · Unified messaging preview failure handling
+
+- Changed — preview fetch failures now return a normal structured response and
+  render an in-card `PREVIEW UNAVAILABLE` state instead of a browser-visible
+  400 error. Successful metadata previews and the hostname/path fallback remain
+  unchanged.
+- Data maintenance — removed one confirmed malformed public message and its
+  single reception in a transaction after exact message-ID, channel, and text
+  matching. A targeted SQL rollback file is retained on the server.
+- Validation — focused messaging ESLint has no errors, Python source
+  compilation passed, the web production build passed, and the deleted message
+  is absent from both SQLite and the public messages API.
+- Deployment — pending commit and API/web restart.
+- Next — deploy the preview handling, verify an unavailable preview returns
+  HTTP 200 with `unavailable: true`, and confirm both services remain healthy.
+
 2026-12-19 · Unified messaging scale and OpenGraph previews
 
 - Changed — made the messaging text slider affect the full message window while

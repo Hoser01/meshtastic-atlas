@@ -23,6 +23,8 @@ and rollback archives stay on the server and are not committed.
   observation, and transport typography.
 - Added best-effort OpenGraph/Twitter metadata previews through a server-side
   public-URL-only fetcher with redirect, timeout, response-size, and private-network guards.
+- Preview fetch failures now return a normal in-card unavailable state instead
+  of a browser-visible 400 error.
 
 ### Deployment safety
 

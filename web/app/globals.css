@@ -188,6 +188,11 @@ button { color:inherit; }
 .messages-shell .message-link-preview strong{font-size:calc(13px * var(--ui-scale) / 1.4)}
 .messages-shell .message-link-preview small,.messages-shell .message-column-empty{font-size:calc(11px * var(--ui-scale) / 1.4)}
 .messages-shell .message-link-preview img{display:block;width:100%;max-height:180px;object-fit:cover;border:1px solid #27424b}
+.messages-shell .message-link-preview.unavailable{border-style:dashed;border-color:#8a6f78;background:#171318}
+.messages-shell .message-link-preview.unavailable .message-link-preview-label{color:#ff9a4d}
+.messages-shell .message-link-preview.unavailable strong{color:#f0c4a4}
+:root[data-theme="light"] .messages-shell .message-link-preview.unavailable{border-color:#d39a78;background:#fff8f2}
+:root[data-theme="light"] .messages-shell .message-link-preview.unavailable strong{color:#a34d20}
 :root[data-theme="light"] .messages-shell .message-link-preview img{border-color:#b9d9e0}
 
 /* Observer operations dashboard */

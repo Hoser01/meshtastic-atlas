@@ -5,7 +5,7 @@ import { CSSProperties, useEffect, useMemo, useState } from "react";
 
 type Reception = { observer_id: string; observed_at: string; source: string; rx_rssi?: number | null; rx_snr?: number | null };
 type Message = { message_id: string; channel_name: string; message_text: string; from_node: number; from_short_name?: string | null; from_long_name?: string | null; last_seen: string; receptions: Reception[] };
-type LinkPreview = { url: string; title?: string | null; description?: string | null; image?: string | null };
+type LinkPreview = { url: string; title?: string | null; description?: string | null; image?: string | null; unavailable?: boolean };
 type Transport = "both" | "rf" | "mqtt";
 const channels = ["Default", "LZMesh", "LZRF"];
 const API = () => (process.env.NEXT_PUBLIC_ATLAS_API_URL || window.location.origin).replace(/\/$/, "");
@@ -20,16 +20,17 @@ function LinkPreviewCard({ url }: { url: string }) {
     void fetch(`${API()}/api/v1/link-preview?url=${encodeURIComponent(url)}`, { cache: "force-cache" })
       .then((response) => response.ok ? response.json() as Promise<LinkPreview> : null)
       .then((value) => { if (!closed && value) setPreview(value); })
-      .catch(() => undefined);
+      .catch(() => { if (!closed) setPreview({ url, unavailable: true }); });
     return () => { closed = true; };
   }, [url]);
   let parsed: URL;
   try { parsed = new URL(url); } catch { return null; }
-  return <a className="message-link-preview" href={parsed.toString()} target="_blank" rel="noopener noreferrer">
-    {preview?.image && <img src={preview.image} alt="" loading="lazy" />}
-    <span className="message-link-preview-label">LINK PREVIEW</span>
-    <strong>{preview?.title || parsed.hostname}</strong>
-    <small>{preview?.description || (parsed.pathname === "/" ? "Open link" : parsed.pathname)}</small>
+  const unavailable = preview?.unavailable === true;
+  return <a className={`message-link-preview${unavailable ? " unavailable" : ""}`} href={parsed.toString()} target="_blank" rel="noopener noreferrer">
+    {!unavailable && preview?.image && <img src={preview.image} alt="" loading="lazy" />}
+    <span className="message-link-preview-label">{unavailable ? "PREVIEW UNAVAILABLE" : "LINK PREVIEW"}</span>
+    <strong>{unavailable ? "Preview unavailable" : (preview?.title || parsed.hostname)}</strong>
+    <small>{unavailable ? "This link could not be previewed." : (preview?.description || (parsed.pathname === "/" ? "Open link" : parsed.pathname))}</small>
   </a>;
 }
 
