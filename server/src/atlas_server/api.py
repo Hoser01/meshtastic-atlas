@@ -634,6 +634,16 @@ def create_app(
         try:
             accepted = await run_in_threadpool(store.ingest, event)
         except EventValidationError as exc:
+            LOGGER.warning(
+                "private message companion rejected observer_id=%s channel_name=%s "
+                "channel_index=%s packet_id=%s from_node=%s reason=%s",
+                event.get("observer_id"),
+                event.get("channel_name"),
+                event.get("channel_index"),
+                event.get("packet_id"),
+                event.get("from_node"),
+                str(exc),
+            )
             raise HTTPException(422, str(exc)) from exc
         if accepted:
             await broker.publish(event)
