@@ -12,9 +12,17 @@
 - Validation — focused messaging ESLint has no errors, Python source
   compilation passed, the web production build passed, and the deleted message
   is absent from both SQLite and the public messages API.
-- Deployment — pending commit and API/web restart.
-- Next — deploy the preview handling, verify an unavailable preview returns
-  HTTP 200 with `unavailable: true`, and confirm both services remain healthy.
+- Deployment — commit `3ce5712` was pushed to `main`; the API and web sources
+  were installed, the web bundle rebuilt, and only `atlas-api.service` and
+  `atlas-web.service` were restarted. Rollbacks:
+  `/opt/atlas/rollback/api-preview-failure-before-20261219T174856Z.tar.gz` and
+  `/opt/atlas/rollback/messages-preview-failure-before-20261219T174856Z.tar.gz`.
+- Release evidence — local and public preview requests for the bad host return
+  HTTP 200 with `unavailable: true`; readiness is healthy; both services are
+  active with fresh PIDs; installed API/page/CSS hashes match the checkout; and
+  the deleted message remains absent from the public API.
+- Next — monitor normal browser use; no collector, broker, radio, or unrelated
+  service changes were made.
 
 2026-12-19 · Unified messaging scale and OpenGraph previews
 
