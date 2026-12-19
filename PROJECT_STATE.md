@@ -10,8 +10,14 @@
   `web/`. The build emitted only the existing large-chunk warning.
 - Scope — no deployment, service restart, collector, broker, radio, or message
   data changes were made.
-- Next — review the messaging page at desktop and narrow mobile widths, then
-  deploy only after approval.
+- Deployment — commit `79a7646` was pushed to `origin/codex/ui-scale-140`.
+  The web source was installed to `/opt/atlas/web`, rebuilt, and
+  `atlas-web.service` restarted successfully. Rollback archive:
+  `/opt/atlas/rollback/messages-before-20261219T111040.tar.gz`.
+- Release evidence — source hashes match between the checkout and installed
+  web files; the public `/messages` page contains Unified Messaging and Back to
+  Atlas; `/api/v1/readyz` reports healthy; `/api/v1/live` emitted an SSE event.
+- Next — review desktop/mobile behavior and URL cards in normal browser use.
 
 2026-12-18 · Web deployment deleted runtime map configuration
 
