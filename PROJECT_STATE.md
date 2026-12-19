@@ -26,8 +26,16 @@
   events to the SSE broker.
 - Validation — messaging-page ESLint has no errors and the web production build
   passed; the repository-wide lint retains unrelated existing warnings/errors.
-- Next — deploy the follow-up to `main` and verify public navigation, readiness,
-  and live message events.
+- Deployment — commit `04de43c` was fast-forwarded and pushed to `main`.
+  The web and API sources were installed, rebuilt/restarted, and both services
+  are active. Rollbacks:
+  `/opt/atlas/rollback/messages-main-before-20261219T112052.tar.gz` and
+  `/opt/atlas/rollback/api-main-before-20261219T112052.tar.gz`.
+- Release evidence — installed source hashes match `main`; public navigation
+  markers are present; local and public readiness returned healthy after a
+  transient public 502 during API warm-up; the public SSE endpoint emits
+  events. OpenGraph fetching remains a follow-up; current previews are safe
+  hostname/path cards.
 
 2026-12-18 · Web deployment deleted runtime map configuration
 
