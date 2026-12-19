@@ -628,6 +628,7 @@ def create_app(
     @app.post("/api/v1/messages/events", status_code=202)
     async def ingest_private_message(event: dict[str, Any], x_atlas_ingest_token: str | None = Header(default=None)) -> dict[str, Any]:
         authorize(x_atlas_ingest_token, event.get("observer_id"))
+        event = normalize_private_message_event(event)
         if event.get("event") != "private_message":
             raise HTTPException(422, "private companion event required")
         try:
@@ -948,6 +949,15 @@ def create_app(
             raise HTTPException(401, "observer is not authorized")
         if token is None or not hmac.compare_digest(token, expected):
             raise HTTPException(401, "invalid ingestion token")
+
+    def normalize_private_message_event(event: dict[str, Any]) -> dict[str, Any]:
+        """Backfill the derived observer node ID used by older collectors."""
+        if event.get("observer_node_id") is not None:
+            return event
+        node_num = event.get("observer_node_num")
+        if isinstance(node_num, int) and 0 <= node_num <= 0xFFFFFFFF:
+            return {**event, "observer_node_id": f"!{node_num:08x}"}
+        return event
 
     @app.post("/api/v1/events", status_code=202)
     async def ingest_event(

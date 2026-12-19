@@ -297,6 +297,39 @@ def test_file_backed_observer_token_and_health(tmp_path, monkeypatch) -> None:
         assert health["delivery_queue_depth"] == 0
 
 
+def test_private_message_compatibility_derives_missing_observer_node_id(tmp_path) -> None:
+    message = {
+        "schema_version": 1,
+        "event_id": "m" * 32,
+        "event": "private_message",
+        "observer_id": "BCE2",
+        "observer_node_num": 3179322675,
+        "observed_at": "2026-12-19T18:51:17.451Z",
+        "source": "RF_OBSERVED",
+        "channel_name": "Default",
+        "channel_index": 0,
+        "packet_id": 1541232248,
+        "from_node": 2872975609,
+        "to_node": 0xFFFFFFFF,
+        "message_text": "Yet another Bolivar Test.",
+        "rx_rssi": -40,
+        "rx_snr": 6.5,
+    }
+    app = create_app(tmp_path / "atlas.db", observer_tokens={"BCE2": "bce2-secret"})
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/messages/events",
+            json=message,
+            headers={"X-Atlas-Ingest-Token": "bce2-secret"},
+        )
+        assert response.status_code == 202
+        assert response.json() == {"accepted": True, "duplicate": False}
+        messages = client.get("/api/v1/messages?channel=Default&source=rf").json()["messages"]
+        assert messages[0]["message_text"] == "Yet another Bolivar Test."
+        receptions = client.get(f"/api/v1/messages/{messages[0]['message_id']}/receptions").json()
+        assert receptions[0]["observer_id"] == "BCE2"
+
+
 def test_observer_health_uses_server_receipt_time_for_future_heartbeat(tmp_path) -> None:
     heartbeat = {
         "schema_version": 1,

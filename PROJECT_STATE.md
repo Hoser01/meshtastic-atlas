@@ -1,5 +1,46 @@
 # ATLAS handoff
 
+2026-12-19 · Unified messaging legacy companion compatibility
+
+- Finding — BCE2 RF packets on Channel 0/Default and Channel 3/LZMesh were
+  received, but the older private-message companion request was rejected with
+  HTTP 422 because it omitted the derived `observer_node_id`. The LZMesh
+  message previously visible in Discord came through the HVG2 MQTT path, not
+  BCE2 Unified Messaging.
+- Changed — the API now derives `observer_node_id` from the authenticated
+  event's `observer_node_num` only when that field is absent. Observer/token
+  authorization, channel allowlists, message history, and other collectors are
+  unchanged.
+- Validation — focused API tests, compile checks, and whitespace checks pass;
+  production deployment will restart only `atlas-api.service`. A fresh BCE2
+  message test is still required to confirm end-to-end delivery after release.
+- Rollback — restore the API source backup created immediately before deploy,
+  then restart only `atlas-api.service`; the change is isolated to the API
+  normalizer and has no collector or MUX configuration dependency.
+
+2026-12-19 · BCE2 central observer registration update
+
+- Changed — updated only the central `ATLAS_OBSERVER_CONFIG` entry for logical
+  observer `BCE2`: `observer_node_num` `1770200792` → `3179322675` and
+  `node_id` `!69831ed8` → `!bd809d33`. `ATLAS_OBSERVER_ID` remains `BCE2`.
+- Preserved — the BCE2 channel mapping, ingest token, historical messages,
+  coordinates, and all other observer registrations were not changed. PezWX
+  remains `!5b9046e3`.
+- Validation — `atlas-api.service` is active and `/api/v1/readyz` is healthy;
+  BCE2 is online with an active MUX and current RF observations; public API
+  checks for Channel 0/Default and Channel 3/LZMesh both returned RF samples.
+- Follow-up — BCE2 separately updated its collector-only `ATLAS_LOCAL_NODE` to
+  `!bd809d33` and restarted `atlas-observer.service`; the channel mapping was
+  preserved. A fresh Atlas heartbeat now reports `!bd809d33` and
+  `3179322675`, with `status=online`, `radio_status=active`, MUX connected,
+  queue depth 0, and current RF activity.
+- Rollback — restore
+  `/etc/systemd/system/atlas-api.service.d/observer.conf.before-bce2-node-id-20261219T123441-0600`,
+  run `systemctl daemon-reload`, and restart only `atlas-api.service`.
+- Next — monitor BCE2 and keep the central registration and collector identity
+  aligned on future Meshtastic node-ID changes; do not alter its channel map
+  during identity-only updates.
+
 2026-12-19 · Unified messaging light-mode readability
 
 - Changed — matched light-mode message URLs to Atlas's darker blue, added light
