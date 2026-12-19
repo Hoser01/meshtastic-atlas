@@ -182,8 +182,7 @@ button { color:inherit; }
 .messages-shell .message-column-filters button,.messages-shell .mobile-channel-selector button{font-size:calc(10px * var(--ui-scale) / 1.4)}
 .messages-shell .message-card header,.messages-shell .message-card footer{font-size:calc(11px * var(--ui-scale) / 1.4)}
 .messages-shell .message-card p{font-size:calc(17px * var(--ui-scale) / 1.4)}
-.messages-shell .message-sender strong{font-size:calc(10px * var(--ui-scale) / 1.4)}
-.messages-shell .message-sender small{font-size:calc(9px * var(--ui-scale) / 1.4)}
+.messages-shell .message-sender strong,.messages-shell .message-sender small{font-size:calc(12px * var(--ui-scale) / 1.4)}
 .messages-shell .message-link-preview-label{font-size:calc(9px * var(--ui-scale) / 1.4)}
 .messages-shell .message-link-preview strong{font-size:calc(13px * var(--ui-scale) / 1.4)}
 .messages-shell .message-link-preview small,.messages-shell .message-column-empty{font-size:calc(11px * var(--ui-scale) / 1.4)}
@@ -194,6 +193,15 @@ button { color:inherit; }
 :root[data-theme="light"] .messages-shell .message-link-preview.unavailable{border-color:#d39a78;background:#fff8f2}
 :root[data-theme="light"] .messages-shell .message-link-preview.unavailable strong{color:#a34d20}
 :root[data-theme="light"] .messages-shell .message-link-preview img{border-color:#b9d9e0}
+:root[data-theme="light"] .messages-shell .message-link{color:#315d68;text-decoration-color:#315d6888}
+:root[data-theme="light"] .messages-shell .message-link-preview-label{color:#315d68}
+:root[data-theme="light"] .messages-shell .message-link-preview{border-color:#9ebbc0}
+
+:root[data-theme="light"] *{scrollbar-color:#6f9298 #dfeae8}
+:root[data-theme="light"] *::-webkit-scrollbar-track{background:#dfeae8;border-left-color:#c4d6d3}
+:root[data-theme="light"] *::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7399a1,#4e7480);border-color:#f1f7f5}
+:root[data-theme="light"] *::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#5f8791,#315d68)}
+:root[data-theme="light"] .messages-shell .message-column-scroll{scrollbar-color:#6f9298 #dfeae8}
 
 /* Observer operations dashboard */
 .observer-backdrop{padding:82px 18px 18px}.observer-center{position:relative;width:min(1120px,100%);height:min(760px,calc(100dvh - 100px));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;background:rgba(7,8,13,.98)}

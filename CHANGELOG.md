@@ -25,6 +25,9 @@ and rollback archives stay on the server and are not committed.
   public-URL-only fetcher with redirect, timeout, response-size, and private-network guards.
 - Preview fetch failures now return a normal in-card unavailable state instead
   of a browser-visible 400 error.
+- Darkened light-mode message URLs to match Atlas's readable blue, corrected
+  light-mode scrollbar contrast, and increased sender name/subtitle text to 12px
+  at the Atlas 100% baseline.
 
 ### Deployment safety
 

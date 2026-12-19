@@ -1,5 +1,15 @@
 # ATLAS handoff
 
+2026-12-19 · Unified messaging light-mode readability
+
+- Changed — matched light-mode message URLs to Atlas's darker blue, added light
+  scrollbar track/thumb colors, and raised sender names and subtitles to 12px
+  at the 100% scale baseline.
+- Validation — pending focused lint/build; no production deployment or service
+  restart is authorized by this request.
+- Next — review the built page in light mode, then deploy only with explicit
+  production approval.
+
 2026-12-19 · Unified messaging preview failure handling
 
 - Changed — preview fetch failures now return a normal structured response and
