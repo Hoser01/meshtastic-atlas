@@ -11,6 +11,13 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Unified messaging usability
+
+- Made the unified messaging page responsive with a mobile channel selector.
+- Replaced ten-second polling with SSE-triggered live updates.
+- Added Atlas navigation from the logo and renamed the return action to Back to Atlas.
+- Added persisted text scaling, safe clickable URL previews, and green RF/purple MQTT labels.
+
 ### Deployment safety
 
 - Documented a production incident where a destructive web source sync removed

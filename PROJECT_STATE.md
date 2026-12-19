@@ -1,5 +1,18 @@
 # ATLAS handoff
 
+2026-12-19 · Unified messaging responsive/live improvements
+
+- Changed — the messaging page now uses a mobile channel selector, SSE-triggered
+  updates instead of polling, Atlas navigation from the logo and return button,
+  persisted text scaling, safe URL preview cards, and green RF/purple MQTT
+  transport labels.
+- Validation — `npm run lint`, `npm run build`, and `git diff --check` passed in
+  `web/`. The build emitted only the existing large-chunk warning.
+- Scope — no deployment, service restart, collector, broker, radio, or message
+  data changes were made.
+- Next — review the messaging page at desktop and narrow mobile widths, then
+  deploy only after approval.
+
 2026-12-18 · Web deployment deleted runtime map configuration
 
 - Failure — the mobile evidence deployment used a source-to-install
