@@ -5,10 +5,17 @@
 - Changed — matched light-mode message URLs to Atlas's darker blue, added light
   scrollbar track/thumb colors, and raised sender names and subtitles to 12px
   at the 100% scale baseline.
-- Validation — pending focused lint/build; no production deployment or service
-  restart is authorized by this request.
-- Next — review the built page in light mode, then deploy only with explicit
-  production approval.
+- Validation — focused messaging ESLint has no errors, the web production build
+  passed, and `git diff --check` passed. The build retains only the existing
+  `<img>` performance warnings.
+- Deployment — commit `8c62813` was pushed to `main`; the installed web CSS
+  was updated, the bundle rebuilt, and only `atlas-web.service` was restarted.
+  Rollback: `/opt/atlas/rollback/messages-light-readability-before-20261219T180624Z.tar.gz`.
+- Release evidence — the protected runtime env remains present; installed and
+  source CSS hashes match; the service is active with a fresh PID; readiness is
+  healthy; and the public page serves the updated light-theme scrollbar rules.
+- Next — monitor light-mode readability on desktop and mobile; no API,
+  collector, broker, radio, or message-data changes were made.
 
 2026-12-19 · Unified messaging preview failure handling
 
