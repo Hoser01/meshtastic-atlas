@@ -527,6 +527,8 @@ def create_app(
             accepted = await run_in_threadpool(store.ingest, event)
         except EventValidationError as exc:
             raise HTTPException(422, str(exc)) from exc
+        if accepted:
+            await broker.publish(event)
         return {"accepted": accepted, "duplicate": not accepted}
 
     @app.get("/api/v1/quality")

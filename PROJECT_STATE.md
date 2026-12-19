@@ -19,6 +19,16 @@
   Atlas; `/api/v1/readyz` reports healthy; `/api/v1/live` emitted an SSE event.
 - Next — review desktop/mobile behavior and URL cards in normal browser use.
 
+2026-12-19 · Unified messaging follow-up
+
+- Changed — reset the messaging scale to Atlas's 100% baseline, made Atlas
+  navigation explicit, and fixed private-message ingestion to publish accepted
+  events to the SSE broker.
+- Validation — messaging-page ESLint has no errors and the web production build
+  passed; the repository-wide lint retains unrelated existing warnings/errors.
+- Next — deploy the follow-up to `main` and verify public navigation, readiness,
+  and live message events.
+
 2026-12-18 · Web deployment deleted runtime map configuration
 
 - Failure — the mobile evidence deployment used a source-to-install

@@ -17,6 +17,8 @@ and rollback archives stay on the server and are not committed.
 - Replaced ten-second polling with SSE-triggered live updates.
 - Added Atlas navigation from the logo and renamed the return action to Back to Atlas.
 - Added persisted text scaling, safe clickable URL previews, and green RF/purple MQTT labels.
+- Matched messaging text scaling to Atlas's 100% baseline and corrected same-origin navigation.
+- Published accepted private-message events to the live SSE broker.
 
 ### Deployment safety
 

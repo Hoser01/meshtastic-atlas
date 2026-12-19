@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Radio } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { CSSProperties, useEffect, useMemo, useState } from "react";
 
 type Reception = { observer_id: string; observed_at: string; source: string; rx_rssi?: number | null; rx_snr?: number | null };
 type Message = { message_id: string; channel_name: string; message_text: string; from_node: number; from_short_name?: string | null; from_long_name?: string | null; last_seen: string; receptions: Reception[] };
@@ -69,17 +69,12 @@ export default function MessagesPage() {
     return () => { closed = true; stream.close(); if (refreshTimer !== undefined) window.clearTimeout(refreshTimer); };
   }, []);
   useEffect(() => {
-    const saved = window.localStorage.getItem("atlas-ui-scale");
-    if (saved) setScale(Math.min(130, Math.max(70, Number(saved) || 100)));
-  }, []);
-  useEffect(() => {
-    document.documentElement.style.setProperty("--ui-scale", String(scale / 100));
-    window.localStorage.setItem("atlas-ui-scale", String(scale));
+    window.localStorage.setItem("atlas-ui-scale-v2", String(scale));
   }, [scale]);
   const grouped = useMemo(() => Object.fromEntries(channels.map((channel) => [channel, messages.filter((message) => message.channel_name.toLowerCase() === channel.toLowerCase())])), [messages]);
 
-  return <main className="atlas-shell messages-shell">
-    <header className="topbar"><Link className="brand-block messages-brand-link" href="/" aria-label="Back to Atlas"><div className="brand-mark"><Radio size={18} strokeWidth={2.3} /></div><div><div className="brand">ATLAS</div><div className="brand-sub">UNIFIED MESSAGING</div></div></Link><div className="top-stats"><div><strong>{messages.length}</strong><span>MESSAGES</span></div><div><strong>{channels.length}</strong><span>CHANNELS</span></div><div><strong>LIVE</strong><span>STREAM</span></div></div><div className="top-actions"><label className="text-scale-control"><span>TEXT</span><input aria-label="Text scale" type="range" min="70" max="130" step="5" value={scale} onChange={(event) => setScale(Number(event.target.value))} /><output>{scale}%</output></label><Link className="simple-map-link" href="/"><span>Back to Atlas</span></Link></div></header>
+  return <main className="atlas-shell messages-shell" style={{ "--ui-scale": (scale / 100) * 1.4 } as CSSProperties}>
+    <header className="topbar"><Link className="brand-block messages-brand-link" href="https://atlas.lzmesh.com/" aria-label="Back to Atlas"><div className="brand-mark"><Radio size={18} strokeWidth={2.3} /></div><div><div className="brand">ATLAS</div><div className="brand-sub">UNIFIED MESSAGING</div></div></Link><div className="top-stats"><div><strong>{messages.length}</strong><span>MESSAGES</span></div><div><strong>{channels.length}</strong><span>CHANNELS</span></div><div><strong>LIVE</strong><span>STREAM</span></div></div><div className="top-actions"><label className="text-scale-control"><span>TEXT</span><input aria-label="Text scale" type="range" min="70" max="130" step="5" value={scale} onChange={(event) => setScale(Number(event.target.value))} /><output>{scale}%</output></label><Link className="simple-map-link" href="https://atlas.lzmesh.com/"><span>Back to Atlas</span></Link></div></header>
     <section className="messages-workspace"><header className="messages-heading"><div><span className="eyebrow">ATLAS NETWORK OPERATIONS</span><h1>Unified Messaging</h1><p>Approved broadcast observations, separated by channel and transport.</p></div><div className="messages-legend"><span><i className="transport-dot rf" /> RF</span><span><i className="transport-dot mqtt" /> MQTT</span></div></header>
       {loading && <div className="subpage-empty">Loading approved channels…</div>}{error && <div className="subpage-error">{error}</div>}
       {!loading && !error && <><nav className="mobile-channel-selector" aria-label="Message channel selector">{channels.map((name) => <button key={name} className={channel === name ? "selected" : ""} onClick={() => setChannel(name)}>{name}<strong>{grouped[name].length}</strong></button>)}</nav><section className="message-columns" aria-label="Approved message channels">{channels.map((name) => { const source = sources[name]; const channelMessages = grouped[name].filter((message) => hasSource(message, source)); return <article className={`message-column ${channel === name ? "active-mobile-channel" : ""}`} key={name}><header className="message-column-header"><div><span className="eyebrow">CHANNEL {String(channels.indexOf(name)).padStart(2, "0")}</span><h2>{name}</h2></div><strong>{channelMessages.length}</strong></header><nav className="message-column-filters" aria-label={`${name} transport filter`}>{(["both", "rf", "mqtt"] as Transport[]).map((value) => <button key={value} className={source === value ? "selected" : ""} onClick={() => setSources((current) => ({ ...current, [name]: value }))}>{sourceLabel(value)}</button>)}</nav><div className="message-column-scroll">{channelMessages.map((message) => <MessageCard key={message.message_id} message={message} source={source} />)}{!channelMessages.length && <div className="message-column-empty">No {source === "both" ? "approved" : sourceLabel(source)} messages yet.</div>}</div></article>; })}</section></>}
