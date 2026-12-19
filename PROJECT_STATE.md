@@ -12,9 +12,17 @@
 - Validation — focused messaging ESLint has no errors, web production build
   passed, Python source compilation passed, and server pytest could not run in
   this checkout because pytest and the server virtualenv are unavailable.
-- Deployment — pending after commit and production API/web smoke checks.
-- Next — deploy the web and API changes with protected-config-safe procedures,
-  then verify the slider markers, preview endpoint, service readiness, and rollback paths.
+- Deployment — commit `f6e9f27` was pushed to `main`; the API and web sources
+  were installed, the web bundle rebuilt, and only `atlas-api.service` and
+  `atlas-web.service` were restarted. Rollbacks:
+  `/opt/atlas/rollback/api-main-before-20261219T173956Z.tar.gz` and
+  `/opt/atlas/rollback/messages-og-scale-before-20261219T173956Z.tar.gz`.
+- Release evidence — installed API/page/CSS hashes match the checkout; both
+  services are active; local readiness is healthy; `127.0.0.1` preview targets
+  return 400; `https://ogp.me/` returns title, description, and image metadata;
+  and the public `/messages` page contains the new messaging markers.
+- Next — monitor normal browser use for preview failures or unusual source URLs;
+  no collector, broker, radio, or message-data changes were made.
 
 2026-12-19 · Unified messaging responsive/live improvements
 
