@@ -25,6 +25,20 @@
   `atlas-api.service`; the change is isolated to the API normalizer and has no
   collector or MUX configuration dependency.
 
+2026-12-19 · Follow-up rejection diagnostics
+
+- Finding — a BCE2 request after the compatibility release reached
+  `/api/v1/messages/events` but still returned HTTP 422, proving the failure is
+  server-side validation rather than delivery/connectivity. The original API
+  did not log the validation reason.
+- Changed — added a non-sensitive warning containing only observer, channel,
+  packet, sender, and validation-reason fields. Message text and ingest tokens
+  are never logged.
+- Deployment — commit `4a365d2` is pushed to `main`; `atlas-api.service` was
+  restarted and `/api/v1/readyz` is healthy. A new BCE2 test is required to
+  capture the exact remaining validation mismatch before applying another
+  compatibility rule.
+
 2026-12-19 · BCE2 central observer registration update
 
 - Changed — updated only the central `ATLAS_OBSERVER_CONFIG` entry for logical
