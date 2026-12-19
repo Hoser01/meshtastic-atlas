@@ -37,6 +37,17 @@
   events. OpenGraph fetching remains a follow-up; current previews are safe
   hostname/path cards.
 
+2026-12-19 · Unified messaging navigation and light mode repair
+
+- Changed — removed the messaging page's `next/link` dependency that was
+  triggering vinext RSC prefetch errors, added explicit Atlas navigation, added
+  the shared Atlas light/dark theme toggle, and increased message typography.
+- Validation — focused messaging ESLint has no errors, web build passed, the
+  installed source hashes match the checkout, the service is active, public
+  navigation/theme markers are present, and API readiness is healthy.
+- Deployment — commit `f0ee8ab` is on `main`; rollback archive is
+  `/opt/atlas/rollback/messages-light-mode-before-20261219T112907.tar.gz`.
+
 2026-12-18 · Web deployment deleted runtime map configuration
 
 - Failure — the mobile evidence deployment used a source-to-install
