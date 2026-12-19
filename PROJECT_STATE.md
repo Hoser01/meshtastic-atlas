@@ -12,11 +12,18 @@
   authorization, channel allowlists, message history, and other collectors are
   unchanged.
 - Validation — focused API tests, compile checks, and whitespace checks pass;
-  production deployment will restart only `atlas-api.service`. A fresh BCE2
-  message test is still required to confirm end-to-end delivery after release.
-- Rollback — restore the API source backup created immediately before deploy,
-  then restart only `atlas-api.service`; the change is isolated to the API
-  normalizer and has no collector or MUX configuration dependency.
+  commit `44849f8` is pushed to `main`; the deployed API source hash matches
+  the repository; `/api/v1/readyz` is `ok`; and only `atlas-api.service` was
+  restarted. The service required its normal 10-second stop timeout before
+  systemd killed the previous process, then came up healthy. No post-release
+  private-message 422 has appeared yet. BCE2's immediate health read remains
+  `degraded` with no current heartbeat/RF timestamps, so a fresh collector
+  message test is still required to confirm end-to-end delivery.
+- Rollback — restore
+  `/opt/atlas/rollback/api-private-message-compat-before-20261219T190930Z.tar.gz`
+  over `/opt/atlas/server/src/atlas_server`, then restart only
+  `atlas-api.service`; the change is isolated to the API normalizer and has no
+  collector or MUX configuration dependency.
 
 2026-12-19 · BCE2 central observer registration update
 
