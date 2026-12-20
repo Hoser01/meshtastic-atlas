@@ -1,5 +1,24 @@
 # ATLAS handoff
 
+2026-12-19 · Observer updater staging validation
+
+- Finding — BCE2 retained the expected message-enabled environment, but its
+  active release remained `/opt/atlas-observer/releases/0.3.63` with package
+  version `0.3.62`. The `v0.3.65` one-shot did not activate because its staged
+  observer `--check-config` lacked the required identity/API variables.
+- Changed — the updater command now passes only `ATLAS_OBSERVER_ID`,
+  `ATLAS_LOCAL_NODE`, and `ATLAS_API_URL` to the staged validation process. It
+  does not source, rewrite, or expose the ingest-token environment file.
+- Evidence — BCE2's MUX/RF path is healthy and logged PezTag as a
+  `TEXT_MESSAGE_APP` frame with valid RF metrics, while no private companion
+  event was produced. This is an observer deployment/companion-path issue,
+  not a MUX transport failure.
+- Validation — the fix is prepared as release `v0.3.66`; the full test suite,
+  shell syntax, and release checksum validation remain required before asking
+  BCE2 to retry.
+- Next — publish `v0.3.66`, rerun the pinned one-shot on BCE2, and verify the
+  active release version before sending another external Channel 0 test.
+
 2026-12-19 · Meshtastic 2.8 observer compatibility rollout
 
 - Finding — the reported Channel 0 message was present in the RF/MUX evidence,

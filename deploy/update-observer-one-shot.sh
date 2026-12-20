@@ -49,8 +49,10 @@ systemctl cat "$service" >/dev/null || die "observer service is not installed"
 
 api_url=$(awk -F= '$1 == "ATLAS_API_URL" {print substr($0, index($0, "=") + 1); exit}' "$env_file")
 observer_id=$(awk -F= '$1 == "ATLAS_OBSERVER_ID" {print substr($0, index($0, "=") + 1); exit}' "$env_file")
+local_node=$(awk -F= '$1 == "ATLAS_LOCAL_NODE" {print substr($0, index($0, "=") + 1); exit}' "$env_file")
 [[ "$api_url" == */api/v1/events ]] || die "ATLAS_API_URL has an unexpected value"
 [[ "$observer_id" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$ ]] || die "ATLAS_OBSERVER_ID has an unexpected value"
+[[ -n "$local_node" ]] || die "ATLAS_LOCAL_NODE is missing"
 health_url="${api_url%/api/v1/events}/api/v1/observer-health"
 
 file_hash() {
@@ -84,6 +86,9 @@ done
 
 validation_started=$(date -u +%s)
 echo "Updating $service from the signed release feed"
+ATLAS_OBSERVER_ID="$observer_id" \
+  ATLAS_LOCAL_NODE="$local_node" \
+  ATLAS_API_URL="$api_url" \
 ATLAS_UPDATE_MANIFEST_URL="$manifest_url" \
   ATLAS_OBSERVER_SERVICE="$service" \
   ATLAS_RELEASE_ROOT="$release_root" \
