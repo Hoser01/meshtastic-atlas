@@ -11,8 +11,15 @@
   Focused ESLint remains blocked by 12 pre-existing React lint errors in
   `web/app/page.tsx` plus existing image warnings; no new error was reported
   for the navigation addition.
-- Next — review the rendered header at desktop and mobile widths; deployment
-  requires explicit approval.
+- Deployment — commit `e2ec30c` was pushed to `main`; the rebuilt web `dist`
+  was installed and only `atlas-web.service` was restarted after explicit
+  approval. The service is active with a fresh PID, local `/` and `/messages`
+  both return HTTP 200, and the public `/` and `/messages` routes both return
+  HTTP 200. The protected runtime environment remains present.
+- Rollback — `/opt/atlas/rollback/messages-nav-before-20261220T091541-0600/`
+  contains the pre-deployment `dist.tar.gz` archive.
+- Next — monitor the header link on desktop and mobile; no API, collector,
+  broker, radio, or message-data services were changed.
 
 2026-12-20 · BCE2 DNS validation
 
