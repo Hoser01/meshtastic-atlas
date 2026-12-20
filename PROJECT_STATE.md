@@ -1,5 +1,56 @@
 # ATLAS handoff
 
+2026-12-20 · BCE2 DNS validation
+
+- Finding — BCE2's Tailscale resolver returned stable A and AAAA records for
+  `atlas.lzmesh.com` across repeated lookups. Direct queries through public
+  resolvers agreed.
+- Validation — HTTPS to the public readiness endpoint returned HTTP 200 over
+  IPv4. IPv6 DNS records exist, but BCE2 has no working IPv6 path; `curl -6`
+  failed immediately. The observer should use IPv4 fallback, but this is worth
+  hardening in a later delivery-client change if IPv6 preference causes delays.
+- Conclusion — the single `Temporary failure in name resolution` was
+  transient. It does not explain the sustained delivery problem: an HTTP 422
+  was logged before and after it, caused by the rejected `PezMesh` companion
+  blocking the FIFO private-message queue. Do not edit BCE2's Tailscale-managed
+  `/etc/resolv.conf`.
+
+2026-12-19 · BCE2 private-message queue rejection diagnosis
+
+- Finding — BCE2 `v0.3.66` successfully extracted a Channel 0 text frame with
+  RF metrics. The central API journal separately recorded a queued BCE2
+  `PezMesh` companion rejected with HTTP 422 because `PezMesh` is not in the
+  central public-message allowlist.
+- Scope — BCE2's channel mapping remains unchanged. The server currently uses
+  its default public allowlist `Default,LZMesh,LZRF`; BCEM and PezMesh are not
+  public projections. The transient DNS error in the same capture was not the
+  sustained failure.
+- Impact — `DeliveryQueue.flush()` retries the first failed row and stops, so a
+  valid later Default message can be blocked behind a permanently rejected
+  PezMesh companion. The normal heartbeat queue depth does not include the
+  separate private-message spool, so it is not a reliable measure of this
+  backlog.
+- Next — make permanent HTTP 4xx responses terminal/dead-lettered (while
+  retaining retries for network, 408, 429, and 5xx failures), then drain only
+  the invalid BCE2 private-message row. Do not change the physical collector or
+  BCE2 channel mapping unless the public-channel policy is intentionally
+  expanded.
+
+2026-12-20 · Observer delivery queue safety release
+
+- Changed — the observer delivery queue now preserves terminal HTTP 4xx
+  events in a bounded, local `dead_letters` table and continues with later
+  events. Authentication, rate-limit, timeout, network, and 5xx failures
+  remain retryable.
+- Safety — the update changes only the versioned observer application. It does
+  not rewrite observer.env, tokens, channel mappings, spools, systemd drop-ins,
+  or Meshtastic TCP MUX services. The one-shot updater retains its pre/post
+  configuration hashes, MUX-state guard, health check, and rollback.
+- Validation — full repository tests passed; focused Ruff, Python compilation,
+  shell syntax, and whitespace checks passed. The release has not yet been
+  installed on BCE2; a fresh Channel 0 and Channel 3 end-to-end test remains
+  required after the one-shot runs.
+
 2026-12-19 · Observer updater staging validation
 
 - Finding — BCE2 retained the expected message-enabled environment, but its

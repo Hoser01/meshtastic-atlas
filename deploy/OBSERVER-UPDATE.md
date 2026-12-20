@@ -26,6 +26,14 @@ waits for a fresh, online observer heartbeat with a connected MUX and an empty
 delivery queue. If the observer fails validation, the versioned `current`
 symlink is restored and only `atlas-observer.service` is restarted.
 
+The delivery queue treats permanent HTTP 4xx responses as terminal for the
+specific queued event. It preserves the rejected event in a bounded,
+permission-protected `dead_letters` table in the existing spool database and
+continues with later events. DNS, authentication, rate-limit, timeout, and
+server errors remain retryable. This prevents an intentionally rejected
+non-public channel from blocking valid public messages without changing the
+collector's channel map or public-channel policy.
+
 Do not use `migrate-install-collector.sh` for a routine application update. That
 installer is for a new or legacy-feeder migration and intentionally writes a
 complete environment file. The one-shot updater is the safe path when the

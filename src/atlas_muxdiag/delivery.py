@@ -11,7 +11,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from . import __version__
 
@@ -63,6 +63,11 @@ class RotatingNdjson:
 class DeliveryQueue:
     """SQLite outbox with bounded growth and opportunistic ordered delivery."""
 
+    # Authentication, rate limiting, and request timeouts may clear without
+    # changing the queued event. Keep those retryable. Other 4xx responses are
+    # semantic failures for this payload and must not poison the FIFO forever.
+    RETRYABLE_HTTP_ERRORS: ClassVar[set[int]] = {401, 403, 408, 429}
+
     def __init__(
         self,
         path: Path,
@@ -92,7 +97,31 @@ class DeliveryQueue:
         self.database.execute(
             "CREATE TABLE IF NOT EXISTS outbox (id INTEGER PRIMARY KEY, created REAL NOT NULL, payload TEXT NOT NULL)"
         )
+        self.database.execute(
+            "CREATE TABLE IF NOT EXISTS dead_letters ("
+            "id INTEGER PRIMARY KEY, failed REAL NOT NULL, status INTEGER NOT NULL, "
+            "reason TEXT NOT NULL, payload TEXT NOT NULL)"
+        )
         self.database.commit()
+
+    def _dead_letter(self, row_id: int, payload: str, status: int) -> None:
+        self.database.execute(
+            "INSERT OR REPLACE INTO dead_letters(id, failed, status, reason, payload) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (row_id, time.time(), status, f"HTTP {status}", payload),
+        )
+        self.database.execute("DELETE FROM outbox WHERE id=?", (row_id,))
+        # Keep rejected payloads available for local diagnosis without allowing
+        # a long-lived policy/configuration mismatch to consume the spool.
+        keep = max(1, min(self.max_events, 1000))
+        self.database.execute(
+            "DELETE FROM dead_letters WHERE id IN ("
+            "SELECT id FROM dead_letters ORDER BY failed ASC, id ASC "
+            "LIMIT MAX(0, (SELECT count(*) FROM dead_letters) - ?)"
+            ")",
+            (keep,),
+        )
+        LOG.error("central delivery permanently rejected HTTP %s; row %s dead-lettered", status, row_id)
 
     def enqueue(self, encoded: str) -> None:
         with self.lock:
@@ -127,6 +156,7 @@ class DeliveryQueue:
         if time.monotonic() < self.next_attempt:
             return 0
         delivered = 0
+        changed = False
         with self.lock:
             rows = self.database.execute(
                 "SELECT id, payload FROM outbox ORDER BY id LIMIT ?", (limit,)
@@ -146,6 +176,15 @@ class DeliveryQueue:
                     with urllib.request.urlopen(request, timeout=self.timeout) as response:
                         if response.status != 202:
                             raise RuntimeError(f"ATLAS ingestion returned HTTP {response.status}")
+                except urllib.error.HTTPError as exc:
+                    if 400 <= exc.code < 500 and exc.code not in self.RETRYABLE_HTTP_ERRORS:
+                        self._dead_letter(row_id, payload, exc.code)
+                        changed = True
+                        continue
+                    LOG.warning("central delivery deferred: %s", exc)
+                    self.next_attempt = time.monotonic() + self.backoff
+                    self.backoff = min(60.0, self.backoff * 2)
+                    break
                 except (OSError, RuntimeError, TimeoutError, urllib.error.URLError) as exc:
                     LOG.warning("central delivery deferred: %s", exc)
                     self.next_attempt = time.monotonic() + self.backoff
@@ -153,7 +192,8 @@ class DeliveryQueue:
                     break
                 self.database.execute("DELETE FROM outbox WHERE id=?", (row_id,))
                 delivered += 1
-            if delivered:
+                changed = True
+            if changed:
                 self.database.commit()
                 self.backoff = 1.0
                 self.next_attempt = 0.0

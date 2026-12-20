@@ -11,6 +11,17 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Observer delivery reliability
+
+- Permanent private-message HTTP 4xx responses, including the rejected-channel
+  HTTP 422 that previously blocked BCE2, are now retained in a bounded local
+  dead-letter table and removed from the active FIFO so later valid messages
+  can be delivered. Authentication, rate-limit, timeout, network, and 5xx
+  failures remain retryable.
+- The pinned observer one-shot continues to update only the versioned observer
+  application, preserving `observer.env`, systemd drop-ins, channel mappings,
+  ingest tokens, spools, and Meshtastic TCP MUX services.
+
 ### Unified messaging usability
 
 - Made the unified messaging page responsive with a mobile channel selector.
