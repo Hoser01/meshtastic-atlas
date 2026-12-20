@@ -1,5 +1,19 @@
 # ATLAS handoff
 
+2026-12-20 · Unified Messaging map navigation
+
+- Changed — added a chat-icon button beside the map's Live Verified Data
+  indicator linking to the same-origin `/messages` page. The button uses the
+  existing Atlas header styling and collapses to an icon on narrow screens.
+- Documentation — recorded the user-visible navigation change in
+  `CHANGELOG.md` under Unreleased.
+- Validation — the production web build passed and `git diff --check` passed.
+  Focused ESLint remains blocked by 12 pre-existing React lint errors in
+  `web/app/page.tsx` plus existing image warnings; no new error was reported
+  for the navigation addition.
+- Next — review the rendered header at desktop and mobile widths; deployment
+  requires explicit approval.
+
 2026-12-20 · BCE2 DNS validation
 
 - Finding — BCE2's Tailscale resolver returned stable A and AAAA records for

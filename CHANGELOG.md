@@ -24,6 +24,9 @@ and rollback archives stay on the server and are not committed.
 
 ### Unified messaging usability
 
+- Added a matching Unified Messaging button with a chat icon beside the map's
+  Live Verified Data indicator; it navigates to the same-origin `/messages`
+  page and remains compact on mobile.
 - Made the unified messaging page responsive with a mobile channel selector.
 - Replaced ten-second polling with SSE-triggered live updates.
 - Added Atlas navigation from the logo and renamed the return action to Back to Atlas.

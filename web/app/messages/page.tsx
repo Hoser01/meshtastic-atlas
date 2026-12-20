@@ -59,8 +59,16 @@ export default function MessagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [channel, setChannel] = useState(channels[0]);
-  const [scale, setScale] = useState(100);
-  const [theme, setTheme] = useState<"dark" | "light">(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  const [scale, setScale] = useState(() => {
+    if (typeof window === "undefined") return 100;
+    const stored = Number(window.localStorage.getItem("atlas-ui-scale-v2"));
+    return Number.isFinite(stored) && stored >= 70 && stored <= 130 ? stored : 100;
+  });
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof document !== "undefined" && document.documentElement.dataset.theme === "light") return "light";
+    if (typeof window !== "undefined" && window.localStorage.getItem("atlas-theme") === "light") return "light";
+    return "dark";
+  });
   useEffect(() => {
     let closed = false;
     const load = async () => {

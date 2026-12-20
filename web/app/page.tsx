@@ -13,6 +13,7 @@ import {
   List,
   LoaderCircle,
   Map as MapIcon,
+  MessageCircle,
   Menu,
   Minus,
   Pause,
@@ -1813,6 +1814,7 @@ export default function Home() {
           <span className={`demo-pill ${apiHealthy ? "truth-pill" : ""}`}>
             {apiHealthy ? "LIVE VERIFIED DATA" : "DEMO · API OFFLINE"}
           </span>
+          <a className="unified-messaging-link" href="/messages" aria-label="Open Unified Messaging" title="Unified Messaging"><MessageCircle size={14} /><span>Unified Messaging</span></a>
         </div>
         <div className="top-stats">
           <div><strong>{health?.positioned_nodes ?? 0}</strong><span>POSITIONED</span></div>
