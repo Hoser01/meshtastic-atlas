@@ -20,13 +20,13 @@
   Python compilation, shell syntax, and whitespace checks pass. The full Ruff
   run still reports one pre-existing import-order issue in
   `tests/test_record_repair.py`, outside this change.
-- Release status — source and rollout documentation are prepared for the
-  observer release. No collector, MUX, radio, broker, or production service was
-  changed from this checkout; a live BCE2 test remains required after release.
-- Next — publish the checksum-verified wheel and manifest with the matching
-  GitHub tag, then give collectors the pinned one-shot command. Validate one
-  Channel 0 and one Channel 3 message after BCE2 upgrades, then roll out to
-  other message-enabled collectors.
+- Release status — commit `6518d38` is pushed to `main` and release `v0.3.65`
+  publishes the wheel plus `observer-manifest.json`; the downloaded wheel's
+  SHA-256 matches the manifest. No collector, MUX, radio, broker, or production
+  service was changed from this checkout.
+- Next — run the pinned one-shot command on BCE2, validate one Channel 0 and
+  one Channel 3 message, then roll it out to other message-enabled collectors.
+  A live BCE2 test remains required after release.
 
 2026-12-19 · Unified messaging legacy companion compatibility
 
