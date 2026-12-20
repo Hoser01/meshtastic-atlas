@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from .capture import CaptureConfig, CaptureRunner, EventWriter, NullEventWriter
+from .channel_map import parse_message_channels
 from .cli import positive_int
 from .delivery import DurableEventWriter
 from .normalize import EventNormalizer, parse_node_num
@@ -151,9 +152,14 @@ def main() -> int:
         api_timeout=args.api_timeout,
     )
     try:
-        message_channels = {int(key): str(value) for key, value in json.loads(args.message_channels).items()}
-    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        message_channels = parse_message_channels(args.message_channels)
+    except ValueError:
         parser().error("--message-channels must be a JSON object of channel indexes to names")
+    if args.enable_messages:
+        logging.getLogger("atlas_muxdiag").info(
+            "public message companions enabled approved_channels=%s",
+            ",".join(f"{index}={name}" for index, name in sorted(message_channels.items())),
+        )
     private_output = None
     if args.enable_messages:
         if not args.api_url:

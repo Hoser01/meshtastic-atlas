@@ -12,22 +12,58 @@ BROADCAST_NODE = 0xFFFFFFFF
 MAX_MESSAGE_BYTES = 280
 
 
-def extract_private_message_packet(packet: Any, channel_names: dict[int, str]) -> dict[str, Any] | None:
-    """Extract approved broadcast text without adding it to safe diagnostics."""
-    if not channel_names or not packet.HasField("decoded"):
+def _optional_rssi(packet: Any) -> int | None:
+    """Read RSSI across pre-2.8 and explicit-presence protobuf descriptors."""
+    try:
+        if packet.HasField("rx_rssi"):
+            return int(packet.rx_rssi)
         return None
-    if int(packet.to) != BROADCAST_NODE or int(packet.decoded.portnum) != portnums_pb2.PortNum.TEXT_MESSAGE_APP:
-        return None
+    except (AttributeError, TypeError, ValueError):
+        value = int(getattr(packet, "rx_rssi", 0))
+        return value or None
+
+
+def _reception_metrics(packet: Any) -> tuple[int | None, float | None]:
+    rssi = _optional_rssi(packet)
+    snr_value = float(getattr(packet, "rx_snr", 0.0))
+    # rx_snr has no presence bit in the Python package currently available on
+    # PyPI. A non-zero RSSI proves that a zero SNR belongs to a real reception;
+    # otherwise retain the historical zero-means-absent behavior.
+    snr = snr_value if snr_value or rssi is not None else None
+    return rssi, snr
+
+
+def inspect_private_message_packet(
+    packet: Any, channel_names: dict[int, str]
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Inspect approved broadcast text and return a non-sensitive skip reason."""
+    if not channel_names:
+        return None, "messages_disabled"
+    if not packet.HasField("decoded"):
+        return None, "payload_not_decoded"
+    portnum = int(packet.decoded.portnum)
+    if int(packet.to) != BROADCAST_NODE:
+        return None, "not_broadcast"
+    if portnum != portnums_pb2.PortNum.TEXT_MESSAGE_APP:
+        return None, f"unsupported_portnum_{portnum}"
     channel = int(packet.channel)
     channel_name = channel_names.get(channel)
-    if not channel_name or not packet.decoded.payload or len(packet.decoded.payload) > MAX_MESSAGE_BYTES:
-        return None
+    if not channel_name:
+        return None, "channel_not_approved"
+    payload = bytes(packet.decoded.payload)
+    if not payload:
+        return None, "empty_payload"
+    if len(payload) > MAX_MESSAGE_BYTES:
+        return None, "payload_too_large"
     try:
-        text = bytes(packet.decoded.payload).decode("utf-8")
+        text = payload.decode("utf-8")
     except UnicodeDecodeError:
-        return None
+        return None, "invalid_utf8"
     if not text or "\x00" in text or len(text) > MAX_MESSAGE_BYTES:
-        return None
+        return None, "invalid_text"
+    rx_rssi, rx_snr = _reception_metrics(packet)
+    if rx_rssi is None and rx_snr is None:
+        return None, "missing_reception_metrics"
     return {
         "channel_name": channel_name,
         "channel_index": channel,
@@ -35,18 +71,31 @@ def extract_private_message_packet(packet: Any, channel_names: dict[int, str]) -
         "from_node": int(getattr(packet, "from")),
         "to_node": int(packet.to),
         "message_text": text,
-        "rx_rssi": int(packet.rx_rssi) or None,
-        "rx_snr": float(packet.rx_snr) or None,
+        "rx_rssi": rx_rssi,
+        "rx_snr": rx_snr,
         "via_mqtt": bool(packet.via_mqtt),
-    }
+    }, None
 
 
-def extract_private_message(payload: bytes, channel_names: dict[int, str]) -> dict[str, Any] | None:
+def extract_private_message_packet(packet: Any, channel_names: dict[int, str]) -> dict[str, Any] | None:
+    """Extract approved broadcast text without adding it to safe diagnostics."""
+    message, _reason = inspect_private_message_packet(packet, channel_names)
+    return message
+
+
+def inspect_private_message(
+    payload: bytes, channel_names: dict[int, str]
+) -> tuple[dict[str, Any] | None, str | None]:
     message = mesh_pb2.FromRadio()
     message.ParseFromString(payload)
     if message.WhichOneof("payload_variant") != "packet":
-        return None
-    return extract_private_message_packet(message.packet, channel_names)
+        return None, "not_packet"
+    return inspect_private_message_packet(message.packet, channel_names)
+
+
+def extract_private_message(payload: bytes, channel_names: dict[int, str]) -> dict[str, Any] | None:
+    message, _reason = inspect_private_message(payload, channel_names)
+    return message
 
 
 def _enum_name(wrapper: Any, value: int) -> str | None:

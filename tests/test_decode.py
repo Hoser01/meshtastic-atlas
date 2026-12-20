@@ -1,6 +1,13 @@
+from types import SimpleNamespace
+
 from meshtastic.protobuf import admin_pb2, mesh_pb2, portnums_pb2, telemetry_pb2
 
-from atlas_muxdiag.decode import ProtobufDecoder, classify_packet
+from atlas_muxdiag.decode import (
+    ProtobufDecoder,
+    classify_packet,
+    extract_private_message,
+    inspect_private_message_packet,
+)
 
 
 def packet(sender: int = 123) -> mesh_pb2.MeshPacket:
@@ -26,6 +33,73 @@ def test_metrics_only_make_candidate_rf() -> None:
     classification, reasons = classify_packet(value, None)
     assert classification == "CANDIDATE_RF"
     assert "nonzero rx_rssi" in reasons
+
+
+def test_extracts_approved_default_channel_text() -> None:
+    value = packet(0xAB3E20F9)
+    value.decoded.portnum = portnums_pb2.PortNum.TEXT_MESSAGE_APP
+    value.decoded.payload = b"Another"
+    value.rx_rssi = -42
+    value.rx_snr = 6.0
+
+    message = extract_private_message(
+        mesh_pb2.FromRadio(packet=value).SerializeToString(), {0: "Default"}
+    )
+
+    assert message is not None
+    assert message["channel_name"] == "Default"
+    assert message["message_text"] == "Another"
+    assert message["rx_rssi"] == -42
+    assert message["rx_snr"] == 6.0
+
+
+def test_zero_rssi_with_snr_is_retained_as_reception() -> None:
+    class PresenceAwarePacket:
+        def __init__(self) -> None:
+            self.to = 0xFFFFFFFF
+            self.channel = 0
+            self.id = 42
+            self.rx_rssi = 0
+            self.rx_snr = 6.0
+            self.via_mqtt = False
+            setattr(self, "from", 0xAB3E20F9)
+            self.decoded = SimpleNamespace(
+                portnum=portnums_pb2.PortNum.TEXT_MESSAGE_APP,
+                payload=b"Another",
+            )
+
+        def HasField(self, name: str) -> bool:
+            return name in {"decoded", "rx_rssi"}
+
+    message, reason = inspect_private_message_packet(PresenceAwarePacket(), {0: "Default"})
+
+    assert reason is None
+    assert message is not None
+    assert message["rx_rssi"] == 0
+    assert message["rx_snr"] == 6.0
+
+
+def test_private_message_skip_reason_does_not_include_text() -> None:
+    value = packet(0xAB3E20F9)
+    value.decoded.portnum = portnums_pb2.PortNum.TEXT_MESSAGE_APP
+    value.decoded.payload = b"Another"
+    value.rx_rssi = -42
+
+    message, reason = inspect_private_message_packet(value, {3: "LZMesh"})
+
+    assert message is None
+    assert reason == "channel_not_approved"
+
+
+def test_private_message_without_metrics_is_skipped() -> None:
+    value = packet(0xAB3E20F9)
+    value.decoded.portnum = portnums_pb2.PortNum.TEXT_MESSAGE_APP
+    value.decoded.payload = b"Another"
+
+    message, reason = inspect_private_message_packet(value, {0: "Default"})
+
+    assert message is None
+    assert reason == "missing_reception_metrics"
 
 
 def test_local_sender_is_possible_local_tx() -> None:

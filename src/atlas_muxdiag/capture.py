@@ -18,7 +18,7 @@ from typing import IO, Any, Protocol
 from google.protobuf.message import DecodeError
 
 from . import __version__
-from .decode import ProtobufDecoder, extract_private_message
+from .decode import ProtobufDecoder, inspect_private_message
 from .framing import Frame, FrameDecoder, stream_subscription_frame
 
 LOG = logging.getLogger("atlas_muxdiag")
@@ -202,9 +202,31 @@ class CaptureRunner:
         try:
             event.update(self.decoder.decode(frame.payload))
             if self.private_message_callback is not None:
-                private = extract_private_message(frame.payload, self.config.message_channels or {})
+                private, skip_reason = inspect_private_message(
+                    frame.payload, self.config.message_channels or {}
+                )
                 if private and private["from_node"] != self.config.local_node_num and (private["rx_rssi"] is not None or private["rx_snr"] is not None):
+                    LOG.info(
+                        "private message extracted packet=%s from=%s channel=%s payload_bytes=%s",
+                        private["packet_id"],
+                        private["from_node"],
+                        private["channel_index"],
+                        len(private["message_text"].encode("utf-8")),
+                    )
                     self.private_message_callback({**private, "observed_at": event["captured_at"], "observer_id": self.config.observer_id, "observer_node_num": self.config.local_node_num})
+                elif skip_reason not in {None, "not_packet", "messages_disabled", "not_broadcast"}:
+                    packet_summary = event.get("packet_summary") or {}
+                    LOG.warning(
+                        "private message skipped packet=%s from=%s channel=%s port=%s reason=%s payload_bytes=%s rssi=%s snr=%s",
+                        packet_summary.get("id", "unknown"),
+                        packet_summary.get("from", "unknown"),
+                        packet_summary.get("channel", "unknown"),
+                        packet_summary.get("portnum", "unknown"),
+                        skip_reason,
+                        packet_summary.get("payload_bytes", "unknown"),
+                        packet_summary.get("rx_rssi", "unknown"),
+                        packet_summary.get("rx_snr", "unknown"),
+                    )
             summary = event.get("packet_summary")
             if summary:
                 LOG.info(

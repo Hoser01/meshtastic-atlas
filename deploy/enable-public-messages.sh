@@ -33,12 +33,44 @@ dropin="${dropin_dir}/public-messages.conf"
 
 if [[ "$exec_start" == *"atlas-observer"* ]]; then
   install -d -m 0755 "$dropin_dir"
-  escaped_channel_map=${channel_map//\\/\\\\}
-  escaped_channel_map=${escaped_channel_map//\"/\\\"}
+  channel_spec=$(python3 - "$channel_map" <<'PY'
+import json
+import re
+import sys
+
+value = sys.argv[1]
+try:
+    parsed = json.loads(value)
+except (TypeError, ValueError, json.JSONDecodeError):
+    parsed = None
+if isinstance(parsed, dict):
+    items = parsed.items()
+else:
+    items = []
+    for item in re.split(r"\s*,\s*", value.strip().strip("{}").strip()):
+        if not item:
+            continue
+        match = re.match(r"^[\"']?(-?\d+)[\"']?\s*(?:=|:)\s*(.*?)\s*$", item)
+        if match is None:
+            raise SystemExit("channel map must be JSON or index=name pairs")
+        items.append((match.group(1), match.group(2).strip().strip("\"'")))
+
+normalized = []
+for key, name in items:
+    index = int(key)
+    name = str(name).strip()
+    if not name or "," in name:
+        raise SystemExit("channel names must be non-empty and cannot contain commas")
+    normalized.append(f"{index}={name}")
+if not normalized:
+    raise SystemExit("channel map cannot be empty")
+print(",".join(normalized))
+PY
+  )
   cat >"$dropin" <<EOF
 [Service]
 Environment=ATLAS_ENABLE_MESSAGES=1
-Environment="ATLAS_MESSAGE_CHANNELS=$escaped_channel_map"
+Environment=ATLAS_MESSAGE_CHANNELS=$channel_spec
 EOF
   chmod 0644 "$dropin"
 else

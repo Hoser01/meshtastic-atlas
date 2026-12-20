@@ -1,5 +1,33 @@
 # ATLAS handoff
 
+2026-12-19 · Meshtastic 2.8 observer compatibility rollout
+
+- Finding — the reported Channel 0 message was present in the RF/MUX evidence,
+  while the private-message companion path did not accept it. A separate
+  MQTT-based consumer decoded the same radio traffic, so the failure boundary
+  is the observer-side companion extraction, not the physical collector or
+  Meshtastic TCP MUX.
+- Decision — keep the MUX unchanged and make the observer tolerate both legacy
+  protobuf scalar fields and Meshtastic 2.8 explicit-presence RSSI fields.
+  Apply the same observer release to all message-enabled collectors; do not
+  rewrite their environment, identity, channel mapping, token, spool, or
+  systemd drop-ins.
+- Changed — added presence-aware reception metrics, non-sensitive skip-reason
+  logging, compact/JSON channel-map parsing, and a pinned one-shot observer
+  updater with checksum verification, environment/drop-in/MUX-state guards,
+  health validation, and observer-only rollback.
+- Validation — all 137 repository tests pass; changed-file Ruff checks,
+  Python compilation, shell syntax, and whitespace checks pass. The full Ruff
+  run still reports one pre-existing import-order issue in
+  `tests/test_record_repair.py`, outside this change.
+- Release status — source and rollout documentation are prepared for the
+  observer release. No collector, MUX, radio, broker, or production service was
+  changed from this checkout; a live BCE2 test remains required after release.
+- Next — publish the checksum-verified wheel and manifest with the matching
+  GitHub tag, then give collectors the pinned one-shot command. Validate one
+  Channel 0 and one Channel 3 message after BCE2 upgrades, then roll out to
+  other message-enabled collectors.
+
 2026-12-19 · Unified messaging legacy companion compatibility
 
 - Finding — BCE2 RF packets on Channel 0/Default and Channel 3/LZMesh were

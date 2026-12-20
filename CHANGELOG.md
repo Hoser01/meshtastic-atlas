@@ -11,6 +11,19 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Meshtastic 2.8 observer compatibility
+
+- Made public-message extraction tolerate both legacy protobuf scalar fields
+  and Meshtastic 2.8 explicit-presence RSSI fields, including a real `0 dBm`
+  reading.
+- Added non-sensitive collector diagnostics for skipped public-message frames;
+  logs contain packet metadata and a reason code, never message text, keys, or
+  ingest tokens.
+- Added a guarded one-shot observer application updater that verifies the
+  release checksum, preserves the existing environment and systemd drop-ins,
+  leaves all MUX services untouched, and rolls back the observer release when
+  post-update health validation fails.
+
 ### Unified messaging usability
 
 - Made the unified messaging page responsive with a mobile channel selector.
