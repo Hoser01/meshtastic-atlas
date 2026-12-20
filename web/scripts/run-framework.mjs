@@ -14,6 +14,9 @@ if (existsSync(localEnvironment)) {
     process.env[match[1]] = match[2].replace(/^(['"])(.*)\1$/, "$2");
   }
 }
+if (process.env.ATLAS_REQUIRE_CARTO_API_KEY === "1" && !process.env.NEXT_PUBLIC_CARTO_API_KEY) {
+  throw new Error("ATLAS_REQUIRE_CARTO_API_KEY=1 but NEXT_PUBLIC_CARTO_API_KEY is not loaded; aborting build.");
+}
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 if (managedLinux && command === "build") {

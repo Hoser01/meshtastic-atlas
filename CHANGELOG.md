@@ -45,6 +45,9 @@ and rollback archives stay on the server and are not committed.
 
 ### Deployment safety
 
+- Documented and guarded the web build against losing the Carto map API key:
+  production builds must load `/etc/atlas/atlas-web.env` through the protected
+  wrapper, fail when the key is absent, and deploy only the resulting `dist`.
 - Documented a production incident where a destructive web source sync removed
   a production-only map API configuration file. Runtime secrets must be
   preserved outside the source mirror, validated without exposing values, and

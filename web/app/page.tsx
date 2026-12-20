@@ -751,7 +751,7 @@ export default function Home() {
     if (!mapReady || !map.current) return;
     const source = map.current.getSource("dark") as { setTiles?: (tiles: string[]) => void } | undefined;
     if (!source?.setTiles) return;
-    const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY;
+    const cartoKey = import.meta.env.VITE_NEXT_PUBLIC_CARTO_API_KEY;
     const cartoQuery = cartoKey ? `?key=${encodeURIComponent(cartoKey)}` : "";
     const tiles = theme === "light"
       ? [`https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png${cartoQuery}`, `https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png${cartoQuery}`]
@@ -1018,7 +1018,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
-    const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY;
+    const cartoKey = import.meta.env.VITE_NEXT_PUBLIC_CARTO_API_KEY;
     const cartoQuery = cartoKey ? `?key=${encodeURIComponent(cartoKey)}` : "";
     let instance: MapLibreMap;
     try {
@@ -1814,7 +1814,7 @@ export default function Home() {
           <span className={`demo-pill ${apiHealthy ? "truth-pill" : ""}`}>
             {apiHealthy ? "LIVE VERIFIED DATA" : "DEMO · API OFFLINE"}
           </span>
-          <a className="unified-messaging-link" href="/messages" aria-label="Open Unified Messaging" title="Unified Messaging"><MessageCircle size={14} /><span>Unified Messaging</span></a>
+          <a className="unified-messaging-link" data-tour="unified-messaging" href="/messages" aria-label="Open Unified Messaging" title="Unified Messaging"><MessageCircle size={14} /><span>Unified Messaging</span></a>
         </div>
         <div className="top-stats">
           <div><strong>{health?.positioned_nodes ?? 0}</strong><span>POSITIONED</span></div>

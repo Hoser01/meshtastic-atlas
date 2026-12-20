@@ -1,5 +1,27 @@
 # ATLAS handoff
 
+2026-12-20 · Carto key build guard and Unified Messaging help
+
+- Incident — the protected Carto key at `/etc/atlas/atlas-web.env` remained
+  present, but the source-checkout build had no `.env.local`, so the client
+  bundle omitted the key. The prior deployment copied that incomplete bundle.
+- Changed — added `deploy/build-web-with-runtime-env.sh`, a fail-closed build
+  wrapper that loads the protected env only in memory and refuses to build
+  without `NEXT_PUBLIC_CARTO_API_KEY`. `run-framework.mjs` now enforces the
+  same guard when requested. Updated web deployment documentation with the
+  required procedure and rollback boundary.
+- Changed — added Unified Messaging to the map help center, quick-start cards,
+  and guided tour; the header link now has a tour target.
+- Next — rebuild through the guarded wrapper, verify the key-bearing map tile
+  URLs without exposing the key, then restart only `atlas-web.service`.
+- Deployment — guarded rebuild completed; the client bundle was verified to
+  contain the protected key without printing its value. Only `atlas-web.service`
+  was restarted. The service is active with a fresh PID, local and public `/`
+  and `/messages` routes return HTTP 200, and the installed help/tour markers
+  are present.
+- Rollback — `/opt/atlas/rollback/cartokey-help-before-20261220T092554-0600/`
+  contains the pre-deployment `dist.tar.gz` archive.
+
 2026-12-20 · Unified Messaging map navigation
 
 - Changed — added a chat-icon button beside the map's Live Verified Data

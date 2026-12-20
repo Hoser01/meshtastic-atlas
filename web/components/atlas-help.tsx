@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, CircleHelp, Crosshair, Layers3, List, RadioTower, Search, SlidersHorizontal, X } from "lucide-react";
+import { Activity, CircleHelp, Crosshair, Layers3, List, MessageCircle, RadioTower, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type HelpSection = "start" | "map" | "how" | "trust" | "observers" | "fix";
@@ -28,6 +28,7 @@ const faqs = [
   ["Make text easier to read", "Use the TEXT slider in the title bar. It changes interface text and panels without changing the map zoom; 100% keeps the standard ATLAS size."],
   ["Switch map theme", "Use the moon or sun button in the title bar to switch between dark and light interface themes. The Carto basemap changes with it."],
   ["Open the simpler LZMesh map", "Select Simple Map beside the text-size controls. It opens map.lzmesh.com for a cleaner, traditional node-map view without ATLAS evidence and analysis tools."],
+  ["Open Unified Messaging", "Select the speech-bubble Unified Messaging button beside Live Verified Data in the title bar. It opens the live, channel-separated message board at /messages."],
   ["Tell whether a node is live", "Brightness and glow follow recent packet activity. Position age is shown separately in Node Evidence; an old position does not automatically mean the node is active."],
   ["Use the heatmaps", "RF Reachability summarizes observed ability to reach collectors, weighted by hops. Activity Heatmap shows where recent packets concentrate. Neither one is a terrain prediction."],
 ];
@@ -72,7 +73,7 @@ export function HelpCenter({ onClose, onStartTour, legend }: { onClose: () => vo
           <h3>WHAT ATLAS IS</h3>
           <div className="help-copy"><p>ATLAS is a live evidence map for LZMesh. It combines observations from read-only radio collectors and Meshtastic MQTT, then keeps the provenance of every observation.</p><Plain>It shows where nodes are and what the mesh has recently seen—while telling you how ATLAS learned each fact.</Plain></div>
           <h3>THREE THINGS TO TRY</h3>
-          <div className="help-cards"><span><Search size={16} /><b>Find a node</b><small>Search by name or !node ID, then select it.</small></span><span><Layers3 size={16} /><b>Choose a layer</b><small>Turn packet paths or either heatmap on and off.</small></span><span><List size={16} /><b>Inspect activity</b><small>Select a recent packet to open navigable evidence.</small></span></div>
+          <div className="help-cards"><span><Search size={16} /><b>Find a node</b><small>Search by name or !node ID, then select it.</small></span><span><Layers3 size={16} /><b>Choose a layer</b><small>Turn packet paths or either heatmap on and off.</small></span><span><List size={16} /><b>Inspect activity</b><small>Select a recent packet to open navigable evidence.</small></span><span><MessageCircle size={16} /><b>Read messages</b><small>Open Unified Messaging for live, channel-separated messages.</small></span></div>
           <h3>LIVE, REPLAY, AND PAUSED</h3>
           <div className="help-copy"><p><b>LIVE</b> uses a pulsing red dot with green text. <b>REPLAY</b> is purple and appears whenever a timeline minute is selected. <b>PAUSED</b> is yellow. The status indicator is also a button: click it at any time to clear replay and return to live activity.</p><Plain>Red pulse means you are watching now. Purple means you are looking back. Yellow means updates are paused. Click the label to get back to now.</Plain></div>
           <div className="help-caution"><b>REMEMBER</b><p>ATLAS reports evidence, not certainty it does not possess. Missing animation does not mean missing traffic; an endpoint may simply lack a usable position.</p></div>
@@ -132,6 +133,7 @@ type TourStep = { target: string; title: string; text: string; opensNode?: boole
 const tourSteps: TourStep[] = [
   { target: "[data-tour='topbar']", title: "Status and display", text: "A pulsing red dot means LIVE, purple means REPLAY, and yellow means PAUSED. Click the status indicator to return to live activity. Use TEXT for 70–130% interface sizing, with 100% as the standard size, and the moon/sun button for dark or light interface and map themes. This bar also shows network totals, Simple Map, observer health, Help, and the legend." },
   { target: "[data-tour='simple-map']", title: "Simple Map", text: "Use this button when you want the cleaner, traditional LZMesh node map at map.lzmesh.com instead of ATLAS evidence, provenance, packet, and coverage tools." },
+  { target: "[data-tour='unified-messaging']", title: "Unified Messaging", text: "The speech-bubble button beside Live Verified Data opens Unified Messaging at /messages. It shows approved messages continuously, separated by channel, with RF and MQTT transport labels and safe link previews." },
   { target: "[data-tour='observer-control']", title: "Observer health", text: "The radio-tower button opens network operations. It shows whether each remote collector, its MUX connection, and delivery path are healthy." },
   { target: "[data-tour='observer-detail']", title: "Observer details", text: "ATLAS opened the dashboard and selected an observer. Online means its heartbeat, MUX, and queue are healthy. Quiet means it is connected but has not supplied unique direct-RF evidence within an hour. Inspect uptime, frame progress, reconnect epoch, queue depth, recent RF, warnings, and registered site information here.", opensObservers: true },
   { target: "[data-tour='network']", title: "Find and filter nodes", text: "Search by name or ID. The list has one row per known node, ordered by when it was last heard." },
