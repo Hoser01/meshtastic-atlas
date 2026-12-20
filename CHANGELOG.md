@@ -11,13 +11,6 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
-### Observer updater validation
-
-- Passed the existing observer identity and API URL to the staged
-  `--check-config` validation without sourcing or rewriting the observer
-  environment, so the one-shot updater can activate a release from a plain
-  root shell.
-
 ### Unified messaging usability
 
 - Made the unified messaging page responsive with a mobile channel selector.
@@ -176,6 +169,15 @@ and rollback archives stay on the server and are not committed.
 
 - Apply the saved light/dark preference before the document paints and initialize
   the client from that preference, preventing a dark-mode flash on refresh.
+
+## 0.3.66 — 2026-12-19
+
+### Observer updater validation
+
+- Passed the existing observer identity and API URL to the staged
+  `--check-config` validation without sourcing or rewriting the observer
+  environment, so the one-shot updater can activate a release from a plain
+  root shell.
 
 ## 0.3.65 — 2026-12-19
 

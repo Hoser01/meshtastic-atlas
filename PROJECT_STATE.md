@@ -13,11 +13,11 @@
   `TEXT_MESSAGE_APP` frame with valid RF metrics, while no private companion
   event was produced. This is an observer deployment/companion-path issue,
   not a MUX transport failure.
-- Validation — the fix is prepared as release `v0.3.66`; the full test suite,
-  shell syntax, and release checksum validation remain required before asking
-  BCE2 to retry.
-- Next — publish `v0.3.66`, rerun the pinned one-shot on BCE2, and verify the
-  active release version before sending another external Channel 0 test.
+- Validation — release `v0.3.66` publishes the corrected wheel and manifest;
+  the full test suite and shell syntax pass, and the downloaded wheel matches
+  its manifest SHA-256.
+- Next — rerun the pinned `v0.3.66` one-shot on BCE2 and verify the active
+  release version before sending another external Channel 0 test.
 
 2026-12-19 · Meshtastic 2.8 observer compatibility rollout
 
