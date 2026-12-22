@@ -42,11 +42,52 @@ Vite-prefixed client variable in memory, fails closed when
 `NEXT_PUBLIC_CARTO_API_KEY` is absent, and never copies or prints the key.
 The map consumes the compile-time Vite variable; a runtime `process.env` lookup
 is not sufficient for the client bundle. Deploy only the resulting `web/dist`
-directory after this guard passes. Before
-restarting, preserve the current `dist` in `/opt/atlas/rollback/`; after the
-restart, verify both the service PID and public routes. Never use a broad source
-sync that can delete `.env.local`, `.wrangler`, `.sites-runtime`, or protected
-runtime configuration.
+directory after this guard passes. Before restarting, preserve the current
+`dist` in `/opt/atlas/rollback/`; after the restart, verify both the service PID
+and public routes. Never use a broad source sync that can delete `.env.local`,
+`.wrangler`, `.sites-runtime`, or protected runtime configuration.
+
+## Release verification and revision guard
+
+The installed `/usr/local/sbin/atlas-deploy` wrapper is not a substitute for
+the guarded build above. Its historical build step runs plain `npm run build`
+under `/opt/atlas/web`; that does not create the Vite-prefixed
+`VITE_NEXT_PUBLIC_CARTO_API_KEY` consumed by the map. The installed checkout
+also may reject Git metadata because `/opt/atlas` has different ownership,
+which silently falls back to `REV DEV`.
+
+For every web release, derive the revision in the source checkout, run the
+guarded build with that revision explicitly, and verify the compiled output
+without printing the key:
+
+```bash
+release_rev="$(git rev-parse --short HEAD)"
+NEXT_PUBLIC_ATLAS_REVISION="${release_rev}" \
+  ./deploy/build-web-with-runtime-env.sh
+
+carto_key="$(sudo awk -F= '$1=="NEXT_PUBLIC_CARTO_API_KEY" {sub(/^[^=]*=/,"",$0); print; exit}' \
+  /etc/atlas/atlas-web.env)"
+test -n "${carto_key}"
+rg -F -l "${carto_key}" web/dist >/dev/null
+rg -F -l "${release_rev}" web/dist >/dev/null
+```
+
+Only after those checks pass, archive and replace `/opt/atlas/web/dist`,
+restart `atlas-web.service`, and verify local plus public HTTP 200 responses.
+The scoped installation sequence is:
+
+```bash
+deploy_ts="$(date -u +%Y%m%dT%H%M%SZ)"
+sudo mkdir -p /opt/atlas/rollback
+sudo tar -C /opt/atlas/web \
+  -czf "/opt/atlas/rollback/atlas-web-dist-before-${deploy_ts}.tar.gz" dist
+sudo rsync -a --delete web/dist/ /opt/atlas/web/dist/
+sudo systemctl restart atlas-web.service
+```
+
+The key value must never be echoed, logged, committed, or included in a
+deployment report. If either compiled-output check fails, do not restart the
+service; preserve the current bundle and fix the build environment first.
 
 Suggested root-only migration from the currently restored temporary location:
 

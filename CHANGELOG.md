@@ -11,6 +11,12 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Web deployment guard
+
+- Documented the required guarded build, explicit revision injection, and
+  compiled-output checks that prevent a keyless Carto map or `REV DEV` footer
+  from being deployed by the legacy installed wrapper.
+
 ### Node evidence card clarity
 
 - Cleaned up the four Node Evidence recency cards with consistent category,

@@ -1,5 +1,23 @@
 # ATLAS handoff
 
+2026-12-22 · Carto key and footer revision deployment correction
+
+- Finding — the legacy installed wrapper's plain `npm run build` preserved the
+  protected `NEXT_PUBLIC_CARTO_API_KEY` file and symlink but did not inject the
+  Vite-prefixed variable consumed by the map. Its build also could not read Git
+  metadata under `/opt/atlas`, producing the fallback `REV DEV` value.
+- Correction — rebuilt the source checkout with
+  `deploy/build-web-with-runtime-env.sh`, explicitly set revision `531aa90`,
+  verified the Carto key and revision were embedded without printing the key,
+  and installed only the resulting `web/dist` after creating a rollback archive.
+- Verification — only `atlas-web.service` was restarted; it is active with PID
+  `3882442`. Public `/`, `/messages`, and `/telemetry` return HTTP 200. The
+  installed bundle contains both the protected Carto key and revision marker.
+- Documentation — expanded `deploy/WEB-DEPLOYMENT.md` with the failure mode,
+  fail-closed compiled-output checks, and the explicit revision procedure.
+- Rollback — `/opt/atlas/rollback/atlas-web-dist-before-20261222T170412Z.tar.gz`
+  contains the prior installed `dist` bundle.
+
 2026-12-22 · Node Evidence card clarity deployment
 
 - Release — commit `7784fd2` was pushed to `origin/main` with the compact,
