@@ -11,6 +11,18 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Node evidence card clarity
+
+- Cleaned up the four Node Evidence recency cards with consistent category,
+  age, timestamp, result, and context rows. The panel now says `LAST NODE
+  ACTIVITY` and shows its actual source instead of implying that every recent
+  event was RF reception.
+- Replaced generic `NOT OBSERVED` states with category-specific absence
+  messages such as `NO UNIQUE PACKET WITH NODE AS SENDER` and `NO RF CAPTURE
+  INVOLVING NODE`.
+- Updated the help text to explain the narrower RF categories and the meaning
+  of a category having no qualifying ATLAS evidence.
+
 ### Truthful RF evidence and build revision
 
 - Added separate node evidence for the last unique RF transmission, the last

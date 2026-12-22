@@ -1,5 +1,45 @@
 # ATLAS handoff
 
+2026-12-22 · Node Evidence card clarity refinement
+
+- Changed — the Node Evidence panel now calls the broad recency field `LAST
+  NODE ACTIVITY` and displays its actual source (`LOCAL TX`, `RF OBSERVED`,
+  `MQTT NETWORK`, or `LOCAL METADATA`). The four recency cards use shorter,
+  consistent headings and a common age/timestamp/result/context layout.
+- Changed — category absence is now explicit: `NO UNIQUE PACKET WITH NODE AS
+  SENDER`, `NO PACKET WITH NODE AS DESTINATION`, and `NO RF CAPTURE INVOLVING
+  NODE`, rather than the ambiguous `NOT OBSERVED`.
+- Documentation — updated the Node Evidence help copy and added the user-
+  visible change to `CHANGELOG.md` under Unreleased.
+- Validation — guarded web build passed; focused `atlas-help.tsx` lint passed.
+  `page.tsx` lint still reports the repository's pre-existing React hooks/purity
+  errors and warnings; no new diagnostic points to the card/help changes. No
+  observer panel, backend, collector, MQTT, radio, or runtime service was
+  changed.
+
+2026-12-22 · BCE2 RF activity scope investigation
+
+- Finding — BCE2 is producing frequent `LOCAL_TX` telemetry and position
+  events. Its latest node event was at `2026-12-22T16:28:23.395Z`; this is
+  local node activity, not remote RF reception evidence.
+- RF evidence — BCE2's latest unique RF capture was
+  `2026-12-22T15:27:45.707Z`, an outgoing BCE2 packet captured by remote
+  gateway `!80f3ba43` and carried through MQTT as
+  `REMOTE_GATEWAY_RF_VIA_MQTT`. BCE2 also has 3,070 historical remote RF
+  observations and 119 direct RF observations; the latest direct observation
+  credited to a non-MQTT observer is `2026-12-08T09:40:40.256Z`.
+- Scope distinction — the Observers panel's `LAST RF OBSERVATION` for BCE2
+  was `2026-12-22T16:18:54.124Z`, but that capture was a packet from node
+  `2859949913` heard by the BCE2 radio. It is an observer-health timestamp,
+  not BCE2-node evidence. The node activity API's current 250-item window
+  contained 245 `LOCAL_TX` events, 4 `LOCAL_METADATA` events, and 1
+  `RF_OBSERVED` event, so local activity naturally dominates the list.
+- Conclusion — no data-loss or RF-filtering bug was found in this check. The
+  apparent mismatch is a UI terminology/scope ambiguity: observer-level
+  `LAST RF OBSERVATION` and node-level `LATEST RF CAPTURE` describe different
+  subjects. No runtime, service, collector, MQTT, radio, or UI code was
+  changed during this investigation.
+
 2026-12-22 · Atlas API backend RF evidence rollout
 
 - Finding — the web bundle was already serving the new Node Evidence UI, but
