@@ -1,5 +1,29 @@
 # ATLAS handoff
 
+2026-12-22 · Atlas API backend RF evidence rollout
+
+- Finding — the web bundle was already serving the new Node Evidence UI, but
+  `atlas-api.service` was still running the older installed `store.py`. That
+  mismatch caused the new evidence fields to appear as `NOT OBSERVED` even
+  though the underlying node and RF data was present.
+- Deployment — installed the pushed backend `store.py` from the current
+  checkout (implementation commit `a72eb97`) at
+  `/opt/atlas/server/src/atlas_server/store.py`. The previous installed file
+  is preserved at
+  `/opt/atlas/rollback/atlas-api-before-a72eb97-20261222T160815Z/store.py`.
+  No database migration or data rewrite was performed.
+- Validation — restarted only `atlas-api.service`; it is active with PID
+  `3817938`. Local and public health endpoints return HTTP 200. The public
+  LZG2 node endpoint now returns populated `rf_evidence`, including a unique
+  outgoing RF transmission, a unique addressed incoming RF packet, the latest
+  RF capture, `RF_OBSERVED` provenance, `REMOTE_GATEWAY_RF_VIA_MQTT` path, and
+  `UNIQUE` capture status. Public `/`, `/messages`, and `/telemetry` also
+  return HTTP 200.
+- Safety — collectors, MQTT brokers, radios, RF transmissions, the web
+  service, and unrelated services were not changed.
+- Next — monitor the live cards and retain the API rollback file until the
+  evidence presentation is accepted.
+
 2026-12-22 · Truthful RF evidence and footer revision (local implementation)
 
 - Objective — make Node Evidence answer whether a node transmitted, whether a
