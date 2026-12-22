@@ -11,6 +11,14 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Node evidence timestamps
+
+- Renamed the node-evidence labels to distinguish RF evidence from the node's
+  own latest event, and added absolute date/time values beneath both recency
+  values.
+- Packet activity entries now show the full local date and time instead of only
+  a clock time.
+
 ### Observer delivery reliability
 
 - Permanent private-message HTTP 4xx responses, including the rejected-channel

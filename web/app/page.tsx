@@ -1802,6 +1802,10 @@ export default function Home() {
     if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
     return `${Math.floor(seconds / 86400)}d`;
   };
+  const absoluteTimestamp = (timestamp: string) => new Date(timestamp).toLocaleString([], {
+    dateStyle: "medium",
+    timeStyle: "medium",
+  });
 
   return (
     <main className="atlas-shell" style={{ "--ui-scale": uiScale * UI_SCALE_BASE } as CSSProperties}>
@@ -1959,8 +1963,8 @@ export default function Home() {
             <div className="node-title"><div className="node-avatar"><Antenna size={19} /></div><div><h2>{summaryLabel(selectedNode)}</h2><code>!{(selectedNode.node_num >>> 0).toString(16).padStart(8, "0")}</code></div></div>
             <div className="node-status"><span className="online-dot" /> LAST HEARD {relativeAge(selectedNode.last_heard)} AGO <span>·</span> {selectedNode.positioned ? "POSITIONED" : "NO POSITION"}</div>
             <div className="seen-grid">
-              <span><small>LAST RF SEEN</small><strong>{selectedNode.last_rf_seen ? `${relativeAge(selectedNode.last_rf_seen)} AGO` : "NOT OBSERVED"}</strong></span>
-              <span><small>LAST ANY SEEN</small><strong>{relativeAge(selectedNode.last_any_seen ?? selectedNode.last_heard)} AGO</strong></span>
+              <span><small>LAST RF EVIDENCE</small><strong>{selectedNode.last_rf_seen ? `${relativeAge(selectedNode.last_rf_seen)} AGO` : "NOT OBSERVED"}</strong>{selectedNode.last_rf_seen && <time>{absoluteTimestamp(selectedNode.last_rf_seen)}</time>}</span>
+              <span><small>LAST NODE EVENT</small><strong>{relativeAge(selectedNode.last_any_seen ?? selectedNode.last_heard)} AGO</strong><time>{absoluteTimestamp(selectedNode.last_any_seen ?? selectedNode.last_heard)}</time></span>
             </div>
             <div className="metric-grid">
               <div><small>SENT EVIDENCE</small><strong>{selectedNode.sent_observations}</strong></div><div><small>RECEIVED</small><strong>{selectedNode.received_observations}</strong></div>
@@ -2015,7 +2019,7 @@ export default function Home() {
             <div className="node-activity-heading" data-tour="activity"><span>PACKET ACTIVITY</span><strong>{selectedNodeActivity.length}</strong></div>
             <div className="node-activity-list">
               {selectedNodeActivity.map((item) => <button key={`${item.event_id}:${item.observer_id ?? ""}`} className={selectedActivity?.event_id === item.event_id ? "selected" : ""} onClick={() => setSelectedActivity(item)}>
-                <time>{new Date(item.observed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>
+                <time>{absoluteTimestamp(item.observed_at)}</time>
                 <i className={item.source === "RF_OBSERVED" ? "rf" : item.source === "MQTT_NETWORK" ? "mqtt" : "other"} />
                 <span><strong>{item.portnum?.replace("_APP", "") ?? item.event.replaceAll("_", " ").toUpperCase()}</strong><small>{item.node_direction?.toUpperCase()} · {item.source?.replaceAll("_", " ") ?? "UNKNOWN"}</small></span>
               </button>)}
