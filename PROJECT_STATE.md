@@ -1,5 +1,19 @@
 # ATLAS handoff
 
+2026-12-22 · Node marker detail loading deployment
+
+- Release — commit `a0c90a2` was pushed to `origin/main` and deployed with the
+  guarded web build. The bundle was built with the protected runtime Carto key
+  and explicit revision `a0c90a2`; the key was never printed or committed.
+- Deployment — only `/opt/atlas/web/dist` was replaced and only
+  `atlas-web.service` was restarted. The service is active with PID `3930819`.
+- Verification — the installed bundle contains `a0c90a2`; local and public
+  `/`, `/messages`, and `/telemetry` each returned HTTP 200 after restart.
+- Rollback — `/opt/atlas/rollback/atlas-web-dist-before-20261222T174746Z.tar.gz`
+  contains the prior installed web bundle.
+- Safety — no API, collector, MQTT broker, radio, RF transmission, or unrelated
+  service was changed.
+
 2026-12-22 · Node marker detail loading fix
 
 - Finding — map markers initialize the panel from lightweight node summaries,
