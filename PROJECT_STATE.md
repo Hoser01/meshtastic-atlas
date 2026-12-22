@@ -17,18 +17,20 @@
   lint/type checks still report pre-existing React effect/purity lint errors
   and existing Carto/telemetry TypeScript errors; no new error was reported in
   the changed evidence/help code, aside from existing warnings.
-- Deployment — commit `a72eb97` was pushed to `origin/main`. The guarded web
-  build loaded the protected Carto environment without printing its value. The
-  prior installed bundle was preserved at
-  `/opt/atlas/rollback/node-evidence-before-a72eb97-20261222T155411Z/`; only
-  `atlas-web.service` was restarted. The service is active with PID `3801620`,
-  local and public `/`, `/messages`, and `/telemetry` routes return HTTP 200,
-  and the public root contains revision `a72eb97`.
+- Deployment — implementation commit `a72eb97` and the state-recording commit
+  `3dde43b` were pushed to `origin/main`. The final guarded web build loaded
+  the protected Carto environment without printing its value. The prior
+  installed bundles are preserved at
+  `/opt/atlas/rollback/node-evidence-before-a72eb97-20261222T155411Z/` and
+  `/opt/atlas/rollback/node-evidence-final-before-3dde43b-20261222T155544Z/`;
+  only `atlas-web.service` was restarted. The service is active with PID
+  `3803461`, local and public `/`, `/messages`, and `/telemetry` routes return
+  HTTP 200, and the public root contains revision `3dde43b`.
 - Safety — no collectors, MQTT brokers, radios, RF transmissions, or unrelated
   services were changed. The first unprivileged restart was rejected by systemd
   authentication; the authorized non-interactive sudo restart then succeeded.
-- Next — redeploy the state-recording revision, verify its public revision
-  marker and routes, then monitor the node evidence presentation.
+- Next — monitor the node evidence presentation and retain the rollback bundle
+  until the release is accepted.
 
 2026-12-20 · Carto key build guard and Unified Messaging help
 
