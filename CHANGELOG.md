@@ -11,6 +11,13 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Node detail loading
+
+- Fixed map-marker node selection so the panel always requests the full node
+  detail and packet activity records, including when the same node is selected
+  again. Lightweight map summaries are no longer allowed to leave the panel
+  stuck without the RF evidence fields.
+
 ### Web deployment guard
 
 - Documented the required guarded build, explicit revision injection, and
@@ -26,14 +33,16 @@ and rollback archives stay on the server and are not committed.
 - Replaced generic `NOT OBSERVED` states with category-specific absence
   messages such as `NO UNIQUE PACKET WITH NODE AS SENDER` and `NO RF CAPTURE
   INVOLVING NODE`.
-- Updated the help text to explain the narrower RF categories and the meaning
-  of a category having no qualifying ATLAS evidence.
+- Updated the Help Center and guided tour to explain the narrower RF
+  categories, category-specific absence, actual activity source, packet
+  direction, observer-versus-node scope, duplicate captures, and full
+  timestamps.
 
 ### Truthful RF evidence and build revision
 
 - Added separate node evidence for the last unique RF transmission, the last
   packet addressed to the node, the latest RF capture, and the broader last
-  node event. RF records now expose gateway count, whether another gateway
+  node activity. RF records now expose gateway count, whether another gateway
   heard the packet, the RF/MQTT evidence path, and unique-versus-duplicate
   capture status without claiming delivery.
 - Packet Evidence now renders decoded telemetry metrics and keeps the node's

@@ -1,5 +1,36 @@
 # ATLAS handoff
 
+2026-12-22 · Node marker detail loading fix
+
+- Finding — map markers initialize the panel from lightweight node summaries,
+  which do not include `rf_evidence`. Re-selecting the same node could leave
+  the detail effect keyed to an unchanged node number and therefore omit the
+  full recency cards or packet activity until another refresh.
+- Changed — node selection now tracks the selected node number independently
+  and starts a fresh detail/activity request for every marker, search, list,
+  and deep-link selection. This does not add work to initial page load; it
+  only changes the request made after a node is selected.
+- Validation — `git diff --check` passed and the guarded production web build
+  passed with the existing large-chunk and route-classification notices. The
+  focused page lint remains subject to the repository's existing React purity,
+  hook, and ref diagnostics; no new TypeScript/build failure was introduced.
+
+2026-12-22 · Help and guided-tour evidence semantics
+
+- Changed — aligned Help Center FAQs, the trust section, and the guided tour
+  with the current Node Evidence labels and semantics: unique transmission,
+  addressed packet, latest unique-or-duplicate capture, and last node activity
+  with its source.
+- Documented — category-specific `NO EVIDENCE`, incoming/outgoing direction,
+  full packet and Recently Heard By timestamps, observer-versus-node scope,
+  local metadata, delivery uncertainty, and telemetry node-time versus capture-
+  time.
+- Changed — renamed the Network View summary label from `LAST HEARD` to
+  `LAST ACTIVITY` to avoid teaching the old ambiguous term.
+- Validation — focused `atlas-help.tsx` ESLint passed; the guarded production
+  web build passed with the existing large-chunk and route-classification
+  notices. No deployment or runtime service change was performed.
+
 2026-12-22 · Carto key and footer revision deployment correction
 
 - Finding — the legacy installed wrapper's plain `npm run build` preserved the

@@ -473,6 +473,8 @@ export default function Home() {
   const animationLinks = useRef<Array<{ from: [number, number]; to: [number, number]; kind: "reception" | "addressed" | "mqtt" | "rf_text" | "traceroute"; pathStyle: "logical" | "confirmed" | "trace" | "trace_partial"; observedAt: string }>>([]);
   const [selected, setSelected] = useState<MeshNode | null>(null);
   const [selectedNode, setSelectedNode] = useState<NodeSummary | null>(null);
+  const [selectedNodeNum, setSelectedNodeNum] = useState<number | null>(null);
+  const [selectedNodeRequest, setSelectedNodeRequest] = useState(0);
   const [selectedNodeActivity, setSelectedNodeActivity] = useState<ActivityEvent[]>([]);
   const [selectedActivity, setSelectedActivity] = useState<ActivityEvent | null>(null);
   const [liveNodes, setLiveNodes] = useState<MeshNode[]>([]);
@@ -955,7 +957,7 @@ export default function Home() {
 
   const openQualityView = (view: "gateways" | "packets" | "warnings") => {
     setQualityView(view); setSelectedGateway(null); setSelectedLogicalPacket(null);
-    setSelectedNode(null); setSelected(null); setSelectedActivity(null); setDetailOpen(false);
+    setSelectedNode(null); setSelectedNodeNum(null); setSelected(null); setSelectedActivity(null); setDetailOpen(false);
   };
 
   const inspectGateway = (gateway: GatewayQuality) => {
@@ -1000,13 +1002,13 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!selectedNode) {
+    if (selectedNodeNum === null) {
       setSelectedNodeActivity([]);
       return;
     }
     const base = (process.env.NEXT_PUBLIC_ATLAS_API_URL || window.location.origin).replace(/\/$/, "");
     const controller = new AbortController();
-    const load = () => fetch(`${base}/api/v1/nodes/${selectedNode.node_num}/activity?limit=250`, { signal: controller.signal })
+    const load = () => fetch(`${base}/api/v1/nodes/${selectedNodeNum}/activity?limit=250`, { signal: controller.signal })
         .then((response) => {
           if (!response.ok) throw new Error("Node activity unavailable");
           return response.json() as Promise<ActivityEvent[]>;
@@ -1016,12 +1018,12 @@ export default function Home() {
           if (!(error instanceof DOMException && error.name === "AbortError")) setSelectedNodeActivity([]);
         });
     void load();
-    fetch(`${base}/api/v1/nodes/${selectedNode.node_num}`, { signal: controller.signal })
+    fetch(`${base}/api/v1/nodes/${selectedNodeNum}`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() as Promise<NodeSummary> : Promise.reject())
       .then(setSelectedNode).catch(() => undefined);
     const timer = window.setInterval(() => void load(), 5_000);
     return () => { window.clearInterval(timer); controller.abort(); };
-  }, [selectedNode?.node_num]);
+  }, [selectedNodeNum, selectedNodeRequest]);
 
   useEffect(() => {
     if (!mapReady || !map.current) return;
@@ -1336,7 +1338,8 @@ export default function Home() {
       const node = displayedNodesRef.current.find((item) => item.id === id);
       if (node) {
         const summary = nodeSummariesRef.current.find((item) => `!${(item.node_num >>> 0).toString(16).padStart(8, "0")}` === id);
-        setSelected(node); setSelectedNode(summary ?? null); setSelectedActivity(null); setDetailOpen(true);
+        const nodeNum = Number.parseInt(node.id.slice(1), 16) >>> 0;
+        setSelected(node); setSelectedNode(summary ?? null); setSelectedNodeNum(nodeNum); setSelectedNodeRequest((current) => current + 1); setSelectedActivity(null); setDetailOpen(true);
         if (isInvalidZeroPosition(node.lng, node.lat)) {
           showLocationWarning();
           return;
@@ -1460,7 +1463,8 @@ export default function Home() {
         el.appendChild(label);
         el.onclick = () => {
           const summary = nodeSummaries.find((item) => `!${(item.node_num >>> 0).toString(16).padStart(8, "0")}` === node.id);
-          setSelected(node); setSelectedNode(summary ?? null); setSelectedActivity(null); setDetailOpen(true);
+          const nodeNum = Number.parseInt(node.id.slice(1), 16) >>> 0;
+          setSelected(node); setSelectedNode(summary ?? null); setSelectedNodeNum(nodeNum); setSelectedNodeRequest((current) => current + 1); setSelectedActivity(null); setDetailOpen(true);
           if (isInvalidZeroPosition(node.lng, node.lat)) {
             showLocationWarning();
             return;
@@ -1718,6 +1722,8 @@ export default function Home() {
       ?? summaryToMeshNode(summary);
     setSelected(match);
     setSelectedNode(summary);
+    setSelectedNodeNum(summary.node_num);
+    setSelectedNodeRequest((current) => current + 1);
     setSelectedActivity(null);
     setDetailOpen(true);
     focusPosition(match?.lng ?? summary.longitude, match?.lat ?? summary.latitude);
@@ -1729,6 +1735,8 @@ export default function Home() {
       ?? liveNodes.find((node) => node.id === id)
       ?? summaryToMeshNode(summary);
     setSelectedNode(summary);
+    setSelectedNodeNum(summary.node_num);
+    setSelectedNodeRequest((current) => current + 1);
     setSelected(mapNode);
     setSelectedActivity(null);
     setDetailOpen(true);
@@ -1762,6 +1770,7 @@ export default function Home() {
         const mapNode = displayedNodesRef.current.find((node) => node.id === normalized)
           ?? summaryToMeshNode(summary);
         setSelectedNode(summary);
+        setSelectedNodeNum(summary.node_num);
         setSelected(mapNode);
         setSelectedActivity(null);
         setDetailOpen(true);
@@ -1971,7 +1980,7 @@ export default function Home() {
             <button className="layer-row" onClick={() => setShowHeatmap(!showHeatmap)}><span>Activity Heatmap</span><span className={`mini-toggle ${showHeatmap ? "on" : ""}`}><i /></span></button>
             <button className="layer-row" onClick={() => setShowLinks(!showLinks)}><span>Live Packet Paths</span><span className={`mini-toggle ${showLinks ? "on" : ""}`}><i /></span></button>
           </details>
-          <div className="node-list-summary"><span>{nodeListLoading ? "LOADING NODES" : `${filteredNodeSummaries.length} NODES`}</span><span>{nodeListLoading ? "PLEASE WAIT" : "LAST HEARD"}</span></div>
+          <div className="node-list-summary"><span>{nodeListLoading ? "LOADING NODES" : `${filteredNodeSummaries.length} NODES`}</span><span>{nodeListLoading ? "PLEASE WAIT" : "LAST ACTIVITY"}</span></div>
           <div className="network-node-list">
             {nodeListLoading && <div className="network-list-loader" role="status" aria-live="polite">
               <LoaderCircle size={22} aria-hidden="true" />
