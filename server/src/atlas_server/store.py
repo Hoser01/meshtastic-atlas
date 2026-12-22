@@ -1968,8 +1968,109 @@ class AtlasStore:
             ).fetchone()
             return dict(row) if row else None
 
+    @staticmethod
+    def _rf_evidence_path(event: dict[str, Any], observer_id: str) -> str:
+        if event.get("source") == "RF_OBSERVED" and observer_id.startswith("MQTT:"):
+            return "REMOTE_GATEWAY_RF_VIA_MQTT"
+        if event.get("source") == "RF_OBSERVED":
+            return "LOCAL_RF_GATEWAY"
+        return str(event.get("source") or "UNKNOWN")
+
+    def _rf_evidence_record(
+        self,
+        connection: sqlite3.Connection,
+        row: sqlite3.Row | None,
+        node_num: int,
+        direction: str,
+    ) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        event = json.loads(row["raw_event"])
+        transmission_id = row["transmission_id"]
+        gateway_rows = connection.execute(
+            """
+            SELECT observer_id, observer_node_num, observed_at, rx_rssi, rx_snr,
+                   source, raw_event
+            FROM observations
+            WHERE transmission_id=? AND source='RF_OBSERVED'
+            ORDER BY observed_at, rowid
+            """,
+            (transmission_id,),
+        ).fetchall()
+        gateway_observations = []
+        seen_gateways: set[str] = set()
+        for gateway in gateway_rows:
+            gateway_event = json.loads(gateway["raw_event"])
+            gateway_id = str(gateway["observer_id"])
+            if gateway_id in seen_gateways:
+                continue
+            seen_gateways.add(gateway_id)
+            gateway_observations.append(
+                {
+                    "observer_id": gateway_id,
+                    "observer_node_num": gateway["observer_node_num"],
+                    "observed_at": gateway["observed_at"],
+                    "rx_rssi": gateway["rx_rssi"],
+                    "rx_snr": gateway["rx_snr"],
+                    "via_mqtt": gateway_id.startswith("MQTT:"),
+                    "mqtt_gateway_id": gateway_event.get("mqtt_gateway_id"),
+                }
+            )
+        capture_counts = connection.execute(
+            """
+            SELECT count(*) AS captures,
+                   sum(CASE WHEN coalesce(json_extract(raw_event,
+                       '$.repeat_observation'), 0)=0 THEN 1 ELSE 0 END) AS unique_captures,
+                   sum(CASE WHEN coalesce(json_extract(raw_event,
+                       '$.repeat_observation'), 0)=1 THEN 1 ELSE 0 END) AS duplicate_captures,
+                   count(DISTINCT observer_id) AS observer_count
+            FROM observations WHERE transmission_id=?
+            """,
+            (transmission_id,),
+        ).fetchone()
+        observer_id = str(row["observer_id"])
+        repeat_observation = bool(event.get("repeat_observation"))
+        other_gateway_observations = [
+            item for item in gateway_observations
+            if item["observer_node_num"] != node_num
+        ]
+        return {
+            "event_id": event.get("event_id"),
+            "direction": direction,
+            "observed_at": row["observed_at"],
+            "packet_id": event.get("packet_id"),
+            "from_node": event.get("from_node"),
+            "to_node": event.get("to_node"),
+            "portnum": event.get("portnum"),
+            "observer_id": observer_id,
+            "observer_node_num": row["observer_node_num"],
+            "source": event.get("source", row["source"]),
+            "transport_source": event.get("transport_source"),
+            "mqtt_classification": event.get("mqtt_classification"),
+            "mqtt_gateway_id": event.get("mqtt_gateway_id"),
+            "evidence_path": self._rf_evidence_path(event, observer_id),
+            "rx_rssi": row["rx_rssi"],
+            "rx_snr": row["rx_snr"],
+            "hop_start": row["hop_start"],
+            "hop_limit": row["hop_limit"],
+            "telemetry": event.get("telemetry"),
+            "repeat_observation": repeat_observation,
+            "capture_status": "DUPLICATE" if repeat_observation else "UNIQUE",
+            "delivery_confirmed": False,
+            "packet_first_observed_at": row["first_seen"],
+            "packet_last_observed_at": row["last_seen"],
+            "capture_count": int(capture_counts["captures"] or 0),
+            "unique_capture_count": int(capture_counts["unique_captures"] or 0),
+            "duplicate_capture_count": int(capture_counts["duplicate_captures"] or 0),
+            "gateway_count": len(gateway_observations),
+            "gateway_heard": bool(gateway_observations),
+            "other_gateway_count": len(other_gateway_observations),
+            "other_gateway_heard": bool(other_gateway_observations),
+            "gateway_observations": gateway_observations,
+        }
+
     def get_node_detail(self, node_num: int) -> dict[str, Any] | None:
-        """Return a node summary plus truthful RF recency and receiver evidence."""
+        """Return a node summary with separated, truthful RF evidence states."""
         summary = self.get_node_summary(node_num)
         if summary is None:
             return None
@@ -1977,32 +2078,51 @@ class AtlasStore:
         with self.read_connection() as connection:
             last_rf_rows = connection.execute(
                 """
-                SELECT observed_at,
-                       json_extract(raw_event, '$.from_node') AS from_node,
-                       json_extract(raw_event, '$.to_node') AS to_node
-                FROM observations
-                WHERE source='RF_OBSERVED'
-                  AND coalesce(json_extract(raw_event, '$.repeat_observation'), 0)=0
-                  AND (json_extract(raw_event, '$.from_node')=?
-                    OR json_extract(raw_event, '$.to_node')=?)
-                ORDER BY observed_at DESC, rowid DESC
-                LIMIT 50
+                SELECT o.*, t.first_seen, t.last_seen
+                FROM observations o JOIN transmissions t ON t.id=o.transmission_id
+                WHERE o.source='RF_OBSERVED'
+                  AND coalesce(json_extract(o.raw_event, '$.repeat_observation'), 0)=0
+                  AND (json_extract(o.raw_event, '$.from_node')=?
+                    OR json_extract(o.raw_event, '$.to_node')=?)
+                ORDER BY o.observed_at DESC, o.rowid DESC
+                LIMIT 1
                 """,
                 (node_num, node_num),
-            ).fetchall()
-            last_rf = last_rf_rows[0]["observed_at"] if last_rf_rows else None
-            last_rf_directions: set[str] = set()
-            for rf_row in last_rf_rows:
-                if rf_row["observed_at"] != last_rf:
-                    break
-                if rf_row["from_node"] == node_num:
-                    last_rf_directions.add("outgoing")
-                if rf_row["to_node"] == node_num:
-                    last_rf_directions.add("incoming")
-            last_rf_direction = (
-                "both" if len(last_rf_directions) > 1
-                else next(iter(last_rf_directions), None)
-            )
+            ).fetchone()
+            transmission_row = connection.execute(
+                """
+                SELECT o.*, t.first_seen, t.last_seen
+                FROM observations o JOIN transmissions t ON t.id=o.transmission_id
+                WHERE o.source='RF_OBSERVED'
+                  AND coalesce(json_extract(o.raw_event, '$.repeat_observation'), 0)=0
+                  AND json_extract(o.raw_event, '$.from_node')=?
+                ORDER BY o.observed_at DESC, o.rowid DESC LIMIT 1
+                """,
+                (node_num,),
+            ).fetchone()
+            addressed_row = connection.execute(
+                """
+                SELECT o.*, t.first_seen, t.last_seen
+                FROM observations o JOIN transmissions t ON t.id=o.transmission_id
+                WHERE o.source='RF_OBSERVED'
+                  AND coalesce(json_extract(o.raw_event, '$.repeat_observation'), 0)=0
+                  AND json_extract(o.raw_event, '$.to_node')=?
+                  AND coalesce(json_extract(o.raw_event, '$.from_node'), -1)<>?
+                ORDER BY o.observed_at DESC, o.rowid DESC LIMIT 1
+                """,
+                (node_num, node_num),
+            ).fetchone()
+            latest_capture_row = connection.execute(
+                """
+                SELECT o.*, t.first_seen, t.last_seen
+                FROM observations o JOIN transmissions t ON t.id=o.transmission_id
+                WHERE o.source='RF_OBSERVED'
+                  AND (json_extract(o.raw_event, '$.from_node')=?
+                    OR json_extract(o.raw_event, '$.to_node')=?)
+                ORDER BY o.observed_at DESC, o.rowid DESC LIMIT 1
+                """,
+                (node_num, node_num),
+            ).fetchone()
             heard_rows = connection.execute(
                 """
                 SELECT o.observer_id, o.observer_node_num,
@@ -2028,8 +2148,26 @@ class AtlasStore:
                 """,
                 (node_num, node_num),
             ).fetchall()
+            last_unique_packet = self._rf_evidence_record(
+                connection, last_rf_rows, node_num,
+                "outgoing" if last_rf_rows and json.loads(last_rf_rows["raw_event"]).get("from_node") == node_num else "addressed",
+            )
+            last_unique_transmission = self._rf_evidence_record(
+                connection, transmission_row, node_num, "outgoing"
+            )
+            last_addressed_packet = self._rf_evidence_record(
+                connection, addressed_row, node_num, "addressed"
+            )
+            latest_rf_capture = self._rf_evidence_record(
+                connection,
+                latest_capture_row,
+                node_num,
+                "outgoing" if latest_capture_row and json.loads(latest_capture_row["raw_event"]).get("from_node") == node_num else "addressed",
+            )
         queried = time.monotonic()
         heard = [dict(row) for row in heard_rows]
+        last_rf = last_unique_packet["observed_at"] if last_unique_packet else None
+        last_rf_direction = last_unique_packet["direction"] if last_unique_packet else None
         materialized = time.monotonic()
         self._log_read_timing(
             "node_detail",
@@ -2042,6 +2180,12 @@ class AtlasStore:
             "last_any_seen": summary["last_heard"],
             "last_rf_seen": last_rf,
             "last_rf_direction": last_rf_direction,
+            "rf_evidence": {
+                "last_unique_packet": last_unique_packet,
+                "last_unique_transmission": last_unique_transmission,
+                "last_addressed_packet": last_addressed_packet,
+                "latest_rf_capture": latest_rf_capture,
+            },
             "recently_heard_by": heard,
         }
 

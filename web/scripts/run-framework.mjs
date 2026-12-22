@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readExecutionProfile } from "./execution-profile.mjs";
@@ -6,6 +6,16 @@ import { readExecutionProfile } from "./execution-profile.mjs";
 const [command, ...args] = process.argv.slice(2);
 if (!["dev", "build"].includes(command)) throw new Error("Expected dev or build.");
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
+if (!process.env.NEXT_PUBLIC_ATLAS_REVISION) {
+  try {
+    process.env.NEXT_PUBLIC_ATLAS_REVISION = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+      cwd: projectRoot,
+      encoding: "utf8",
+    }).trim() || "DEV";
+  } catch {
+    process.env.NEXT_PUBLIC_ATLAS_REVISION = "DEV";
+  }
+}
 const localEnvironment = `${projectRoot}.env.local`;
 if (existsSync(localEnvironment)) {
   for (const line of readFileSync(localEnvironment, "utf8").split(/\r?\n/)) {

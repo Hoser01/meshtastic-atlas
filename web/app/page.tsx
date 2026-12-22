@@ -42,6 +42,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom";
 import { GuidedTour, HelpCenter } from "../components/atlas-help";
 import { ObserverCenter } from "../components/observer-center";
+import { ATLAS_REVISION } from "../lib/build-info";
 import { traceroutePaths } from "../lib/traceroute-paths";
 
 type Provenance = "RF OBSERVED" | "REMOTE GATEWAY RF" | "MQTT NETWORK" | "LOCAL TX" | "UNKNOWN";
@@ -131,6 +132,12 @@ type ActivityEvent = {
   device_metadata?: { firmware_version?: string; hardware_model?: string; role?: string; has_wifi?: boolean; has_bluetooth?: boolean; has_ethernet?: boolean; has_remote_hardware?: boolean; has_pki?: boolean };
   lifecycle_status?: string;
   repeat_observation?: boolean;
+  capture_status?: "UNIQUE" | "DUPLICATE";
+  telemetry?: {
+    time?: number;
+    variant?: string;
+    metrics?: Record<string, number | string | null>;
+  };
   historical_replay?: boolean;
   want_response?: boolean;
   request_id?: number;
@@ -206,11 +213,60 @@ type NodeSummary = {
   last_any_seen?: string;
   last_rf_seen?: string | null;
   last_rf_direction?: "incoming" | "outgoing" | "both" | null;
+  rf_evidence?: {
+    last_unique_packet?: RfEvidence | null;
+    last_unique_transmission?: RfEvidence | null;
+    last_addressed_packet?: RfEvidence | null;
+    latest_rf_capture?: RfEvidence | null;
+  };
   recently_heard_by?: Array<{
     observer_id: string; observer_node_num: number | null; last_observed_at: string;
     observation_count: number; average_rssi: number | null; average_snr: number | null;
     best_rssi: number | null; node_id: string | null; short_name: string | null; long_name: string | null;
     latest_hops: number | null;
+  }>;
+};
+
+type RfEvidence = {
+  event_id?: string;
+  direction?: "outgoing" | "addressed";
+  observed_at: string;
+  packet_id?: number;
+  from_node?: number;
+  to_node?: number;
+  portnum?: string;
+  observer_id?: string;
+  observer_node_num?: number | null;
+  source?: ApiProvenance;
+  transport_source?: string;
+  mqtt_classification?: string;
+  mqtt_gateway_id?: string;
+  evidence_path?: string;
+  rx_rssi?: number | null;
+  rx_snr?: number | null;
+  hop_start?: number | null;
+  hop_limit?: number | null;
+  telemetry?: ActivityEvent["telemetry"];
+  repeat_observation?: boolean;
+  capture_status?: "UNIQUE" | "DUPLICATE";
+  delivery_confirmed?: boolean;
+  packet_first_observed_at?: string;
+  packet_last_observed_at?: string;
+  capture_count?: number;
+  unique_capture_count?: number;
+  duplicate_capture_count?: number;
+  gateway_count?: number;
+  gateway_heard?: boolean;
+  other_gateway_count?: number;
+  other_gateway_heard?: boolean;
+  gateway_observations?: Array<{
+    observer_id: string;
+    observer_node_num?: number | null;
+    observed_at: string;
+    rx_rssi?: number | null;
+    rx_snr?: number | null;
+    via_mqtt?: boolean;
+    mqtt_gateway_id?: string;
   }>;
 };
 
@@ -1807,6 +1863,29 @@ export default function Home() {
     dateStyle: "medium",
     timeStyle: "medium",
   });
+  const embeddedTimestamp = (timestamp?: number) => {
+    if (!timestamp) return "—";
+    const date = new Date(timestamp * 1000);
+    return Number.isNaN(date.getTime()) ? "—" : absoluteTimestamp(date.toISOString());
+  };
+  const evidencePathLabel = (evidence?: RfEvidence | ActivityEvent | null) => {
+    if (!evidence) return "NO RF CAPTURE";
+    if ("evidence_path" in evidence && evidence.evidence_path === "REMOTE_GATEWAY_RF_VIA_MQTT") return "REMOTE GATEWAY RF · MQTT";
+    if ("evidence_path" in evidence && evidence.evidence_path === "LOCAL_RF_GATEWAY") return "LOCAL RF GATEWAY";
+    if (evidence.source === "RF_OBSERVED") return "RF GATEWAY";
+    if (evidence.source === "MQTT_NETWORK") return "MQTT NETWORK";
+    return evidence.source?.replaceAll("_", " ") ?? "UNKNOWN";
+  };
+  const gatewaySummary = (evidence?: RfEvidence | null) => {
+    if (!evidence?.other_gateway_heard || !evidence.other_gateway_count) return "NO OTHER GATEWAY HEARD";
+    return `${evidence.other_gateway_count} OTHER RF GATEWAY${evidence.other_gateway_count === 1 ? "" : "S"} HEARD`;
+  };
+  const metricLabel = (name: string) => name.replaceAll("_", " ").toUpperCase();
+  const metricValue = (value: number | string | null) => typeof value === "number" ? String(Number.isInteger(value) ? value : Number(value.toFixed(2))) : value ?? "—";
+  const nodeEvidence = selectedNode?.rf_evidence;
+  const lastTransmission = nodeEvidence?.last_unique_transmission;
+  const lastAddressed = nodeEvidence?.last_addressed_packet;
+  const latestRfCapture = nodeEvidence?.latest_rf_capture;
 
   return (
     <main className="atlas-shell" style={{ "--ui-scale": uiScale * UI_SCALE_BASE } as CSSProperties}>
@@ -1964,8 +2043,10 @@ export default function Home() {
             <div className="node-title"><div className="node-avatar"><Antenna size={19} /></div><div><h2>{summaryLabel(selectedNode)}</h2><code>!{(selectedNode.node_num >>> 0).toString(16).padStart(8, "0")}</code></div></div>
             <div className="node-status"><span className="online-dot" /> LAST HEARD {relativeAge(selectedNode.last_heard)} AGO <span>·</span> {selectedNode.positioned ? "POSITIONED" : "NO POSITION"}</div>
             <div className="seen-grid">
-              <span><small>LAST RF EVIDENCE</small><strong>{selectedNode.last_rf_seen ? `${relativeAge(selectedNode.last_rf_seen)} AGO` : "NOT OBSERVED"}</strong>{selectedNode.last_rf_seen && <time>{absoluteTimestamp(selectedNode.last_rf_seen)}</time>}{selectedNode.last_rf_direction && <em className={`rf-direction ${selectedNode.last_rf_direction}`} title={selectedNode.last_rf_direction === "incoming" ? "Incoming: this node was the packet destination." : selectedNode.last_rf_direction === "outgoing" ? "Outgoing: this node was the packet sender. This does not prove the destination received it." : "Both incoming and outgoing RF evidence share the latest timestamp."}>{selectedNode.last_rf_direction === "incoming" ? "↓" : selectedNode.last_rf_direction === "outgoing" ? "↑" : "↕"} {selectedNode.last_rf_direction.toUpperCase()}</em>}</span>
-              <span><small>LAST NODE EVENT</small><strong>{relativeAge(selectedNode.last_any_seen ?? selectedNode.last_heard)} AGO</strong><time>{absoluteTimestamp(selectedNode.last_any_seen ?? selectedNode.last_heard)}</time></span>
+              <span className="evidence-seen-card"><small>LAST UNIQUE RF TRANSMISSION</small><strong>{lastTransmission ? `${relativeAge(lastTransmission.observed_at)} AGO` : "NOT OBSERVED"}</strong>{lastTransmission ? <><time>{absoluteTimestamp(lastTransmission.observed_at)}</time><em className="evidence-answer" title="A unique packet was observed with this node as the sender.">↑ YES · SENT BY NODE</em><em className="evidence-context">{gatewaySummary(lastTransmission)} · {evidencePathLabel(lastTransmission)}</em></> : <em className="evidence-context">NO TRANSMISSION EVIDENCE</em>}</span>
+              <span className="evidence-seen-card"><small>LAST PACKET ADDRESSED TO NODE</small><strong>{lastAddressed ? `${relativeAge(lastAddressed.observed_at)} AGO` : "NOT OBSERVED"}</strong>{lastAddressed ? <><time>{absoluteTimestamp(lastAddressed.observed_at)}</time><em className="evidence-answer" title="The packet destination matched this node. RF observation does not prove the node delivered or processed it.">↓ YES · DESTINATION MATCH</em><em className="evidence-context">{gatewaySummary(lastAddressed)} · DELIVERY NOT CONFIRMED</em></> : <em className="evidence-context">NO ADDRESSED PACKET EVIDENCE</em>}</span>
+              <span className="evidence-seen-card"><small>LATEST RF CAPTURE</small><strong>{latestRfCapture ? `${relativeAge(latestRfCapture.observed_at)} AGO` : "NOT OBSERVED"}</strong>{latestRfCapture ? <><time>{absoluteTimestamp(latestRfCapture.observed_at)}</time><em className={`evidence-answer ${latestRfCapture.capture_status === "DUPLICATE" ? "duplicate" : ""}`} title="A capture can be retained even when its packet was already observed earlier.">{latestRfCapture.capture_status ?? "UNIQUE"} CAPTURE</em><em className="evidence-context">{evidencePathLabel(latestRfCapture)} · {latestRfCapture.duplicate_capture_count ?? 0} DUPLICATE{latestRfCapture.duplicate_capture_count === 1 ? "" : "S"}</em></> : <em className="evidence-context">NO RF CAPTURE</em>}</span>
+              <span className="evidence-seen-card"><small>LAST NODE EVENT</small><strong>{relativeAge(selectedNode.last_any_seen ?? selectedNode.last_heard)} AGO</strong><time>{absoluteTimestamp(selectedNode.last_any_seen ?? selectedNode.last_heard)}</time><em className="evidence-context">MAY BE LOCAL, MQTT, OR METADATA</em></span>
             </div>
             <div className="metric-grid">
               <div><small>SENT EVIDENCE</small><strong>{selectedNode.sent_observations}</strong></div><div><small>RECEIVED</small><strong>{selectedNode.received_observations}</strong></div>
@@ -1993,7 +2074,7 @@ export default function Home() {
             )}
             <div className="provenance-callout"><Signal size={16} /><span><small>DEDUPLICATED PROVENANCE</small><strong>{selectedNode.display_provenance.replaceAll("_", " ")}</strong></span></div>
             {Boolean(selectedNode.recently_heard_by?.length) && <div className="heard-by-section">
-              <div className="node-activity-heading"><span>RECENTLY HEARD BY</span><strong>{selectedNode.recently_heard_by?.length}</strong></div>
+              <div className="node-activity-heading"><span title="Unique direct RF observations credited to gateways">UNIQUE RF GATEWAYS</span><strong>{selectedNode.recently_heard_by?.length}</strong></div>
               {selectedNode.recently_heard_by?.map((observer) => <div className="heard-by-row" key={`${observer.observer_id}:${observer.observer_node_num ?? ""}`}>
                 <span><strong>{observer.short_name && observer.long_name ? `[${observer.short_name}] ${observer.long_name}` : observer.long_name || observer.short_name || observer.observer_id}</strong><small>{observer.observation_count} direct RF observations · {relativeAge(observer.last_observed_at)} ago</small><time>{absoluteTimestamp(observer.last_observed_at)}</time></span>
                 <em>{observer.average_rssi ?? "—"} dBm<br />{observer.average_snr ?? "—"} dB<br />{observer.latest_hops ?? "—"} hops</em>
@@ -2010,10 +2091,19 @@ export default function Home() {
                 <span><small>HOPS</small><strong>{Math.max(0, (selectedActivity.hop_start ?? 0) - (selectedActivity.hop_limit ?? 0))}</strong></span>
                 <span><small>RSSI / SNR</small><strong>{selectedActivity.rx_rssi ?? "—"} / {selectedActivity.rx_snr ?? "—"}</strong></span>
                 <span><small>CLASSIFICATION</small><strong>{selectedActivity.mqtt_classification?.replaceAll("_", " ") ?? selectedActivity.source?.replaceAll("_", " ") ?? "UNKNOWN"}</strong></span>
+                <span><small>CAPTURE</small><strong>{selectedActivity.capture_status ?? (selectedActivity.repeat_observation ? "DUPLICATE" : "UNIQUE")}</strong></span>
+                <span><small>EVIDENCE PATH</small><strong>{evidencePathLabel(selectedActivity)}</strong></span>
+                <span><small>GATEWAY HEARD</small><strong>{selectedActivity.source === "RF_OBSERVED" ? selectedActivity.observer_id ?? "YES" : "NO RF PROOF"}</strong></span>
+                <span><small>DELIVERY</small><strong>NOT CONFIRMED</strong></span>
                 {selectedActivity.node_info?.role && <span><small>ADVERTISED ROLE</small><strong>{selectedActivity.node_info.role.replaceAll("_", " ")}</strong></span>}
                 {(selectedActivity.node_info?.hardware_model || selectedActivity.device_metadata?.hardware_model) && <span><small>ADVERTISED HARDWARE</small><strong>{selectedActivity.device_metadata?.hardware_model ?? selectedActivity.node_info?.hardware_model}</strong></span>}
                 {selectedActivity.device_metadata?.firmware_version && <span><small>FIRMWARE</small><strong>{selectedActivity.device_metadata.firmware_version}</strong></span>}
               </div>
+              {selectedActivity.telemetry && <div className="packet-telemetry">
+                <div className="packet-telemetry-heading"><span>TELEMETRY PAYLOAD</span><strong>{selectedActivity.telemetry.variant?.replaceAll("_", " ") ?? "DECODED"}</strong></div>
+                <div className="packet-telemetry-times"><span>NODE TIME <time>{embeddedTimestamp(selectedActivity.telemetry.time)}</time></span><span>CAPTURE TIME <time>{absoluteTimestamp(selectedActivity.observed_at)}</time></span></div>
+                <div className="packet-telemetry-metrics">{Object.entries(selectedActivity.telemetry.metrics ?? {}).map(([name, value]) => <span key={name}><small>{metricLabel(name)}</small><strong>{metricValue(value)}</strong></span>)}</div>
+              </div>}
               {selectedActivity.packet_id !== undefined && selectedActivity.from_node !== undefined && <button className="follow-packet-button" onClick={() => followLogicalPacket({ sender: selectedActivity.from_node!, packet_id: selectedActivity.packet_id! } as LogicalPacket)}><Crosshair size={12} /> FOLLOW PACKET ON MAP</button>}
               {selectedActivity.evidence?.map((item) => <p key={item}>• {item}</p>)}
             </div>, document.body)}
@@ -2048,9 +2138,9 @@ export default function Home() {
         </div>
       </section>
       <footer className="atlas-footer" data-tour="footer">
-        <a className="atlas-footer-logo" href="https://lzmesh.com/" aria-label="Return to the LZMesh website">
+        <div className="atlas-footer-brand"><a className="atlas-footer-logo" href="https://lzmesh.com/" aria-label="Return to the LZMesh website">
           <img src="https://lzmesh.com/logos/lzmesh.png" alt="LZMesh — Off-Grid Communication" />
-        </a>
+        </a><span className="atlas-revision" title="ATLAS source revision">REV {ATLAS_REVISION}</span></div>
         <p>© 2026 LZMesh - An <a href="https://lzarc.com/" target="_blank" rel="noopener noreferrer"><span className="lzarc-wordmark"><i>LZ</i><b>ARC</b></span> LLC</a> project.</p>
         <nav aria-label="LZMesh community links"><a href="https://discord.lzarc.com" target="_blank" rel="noopener noreferrer">Discord</a><a href="https://www.facebook.com/groups/lzmesh" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/lzmesh_lzarc/" target="_blank" rel="noopener noreferrer">Instagram</a></nav>
       </footer>

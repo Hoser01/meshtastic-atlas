@@ -408,6 +408,43 @@ def test_node_summaries_are_unique_ordered_and_include_received_activity(tmp_pat
         store.close()
 
 
+def test_node_detail_separates_transmission_addressed_capture_and_gateway_evidence(tmp_path) -> None:
+    store = AtlasStore(tmp_path / "atlas.db")
+    try:
+        outgoing = observation("a" * 32, "A", "2026-09-18T13:00:00Z", -80)
+        outgoing["telemetry"] = {
+            "time": 1_789_000_000,
+            "variant": "device_metrics",
+            "metrics": {"battery_level": 82},
+        }
+        second_gateway = {**outgoing, "event_id": "b" * 32, "observer_id": "B", "observed_at": "2026-09-18T13:00:01Z"}
+        addressed = observation("c" * 32, "A", "2026-09-18T13:01:00Z", -90)
+        addressed.update(packet_id=44, from_node=200, to_node=100, portnum="TEXT_MESSAGE_APP")
+        duplicate = {**outgoing, "event_id": "d" * 32, "observed_at": "2026-09-18T13:02:00Z"}
+        assert store.ingest(outgoing)
+        assert store.ingest(second_gateway)
+        assert store.ingest(addressed)
+        assert store.ingest(duplicate)
+
+        detail = store.get_node_detail(100)
+        assert detail is not None
+        evidence = detail["rf_evidence"]
+        assert evidence["last_unique_transmission"]["direction"] == "outgoing"
+        assert evidence["last_unique_transmission"]["packet_id"] == 42
+        assert evidence["last_unique_transmission"]["gateway_count"] == 2
+        assert evidence["last_unique_transmission"]["gateway_heard"] is True
+        assert evidence["last_unique_transmission"]["other_gateway_count"] == 2
+        assert evidence["last_unique_transmission"]["other_gateway_heard"] is True
+        assert evidence["last_addressed_packet"]["direction"] == "addressed"
+        assert evidence["last_addressed_packet"]["packet_id"] == 44
+        assert evidence["last_addressed_packet"]["delivery_confirmed"] is False
+        assert evidence["latest_rf_capture"]["capture_status"] == "DUPLICATE"
+        assert evidence["latest_rf_capture"]["duplicate_capture_count"] == 1
+        assert evidence["latest_rf_capture"]["telemetry"]["variant"] == "device_metrics"
+    finally:
+        store.close()
+
+
 def test_quality_packet_limit_selects_recent_keys_before_materializing_evidence(tmp_path) -> None:
     store = AtlasStore(tmp_path / "atlas.db")
     try:

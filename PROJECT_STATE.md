@@ -1,5 +1,28 @@
 # ATLAS handoff
 
+2026-12-22 · Truthful RF evidence and footer revision (local implementation)
+
+- Objective — make Node Evidence answer whether a node transmitted, whether a
+  packet was addressed to it, whether another gateway heard it, whether the
+  path used MQTT, and whether the latest capture was a duplicate; show decoded
+  telemetry in Packet Evidence; and identify the displayed source revision.
+- Changed — the node-detail API now exposes separate unique-transmission,
+  addressed-packet, latest-capture, and last-node-event records, including
+  gateway/MQTT path and duplicate metadata. The map UI renders those records,
+  telemetry node-time versus capture-time, updated help/tour content, and a
+  non-link `REV <short-id>` footer identifier on all web pages.
+- Validation — the full Python test suite passed; the focused evidence test
+  covers multiple gateways, addressed traffic, and a later duplicate capture.
+  The production web build passed and `git diff --check` passed. Repository
+  lint/type checks still report pre-existing React effect/purity lint errors
+  and existing Carto/telemetry TypeScript errors; no new error was reported in
+  the changed evidence/help code, aside from existing warnings.
+- Safety — no live ports, brokers, collectors, radios, RF transmissions, or
+  production services were accessed or changed. No commit, push, or deployment
+  was performed in this turn.
+- Next — review the local UI/API diff, then explicitly authorize commit/push or
+  deployment separately if desired.
+
 2026-12-20 · Carto key build guard and Unified Messaging help
 
 - Incident — the protected Carto key at `/etc/atlas/atlas-web.env` remained

@@ -11,6 +11,21 @@ and rollback archives stay on the server and are not committed.
 
 ## Unreleased
 
+### Truthful RF evidence and build revision
+
+- Added separate node evidence for the last unique RF transmission, the last
+  packet addressed to the node, the latest RF capture, and the broader last
+  node event. RF records now expose gateway count, whether another gateway
+  heard the packet, the RF/MQTT evidence path, and unique-versus-duplicate
+  capture status without claiming delivery.
+- Packet Evidence now renders decoded telemetry metrics and keeps the node's
+  measurement timestamp separate from the gateway capture timestamp.
+- Added a short source revision identifier beside the LZMesh footer badge on
+  the map, messaging, and telemetry pages. The identifier is text only, not a
+  link, and is derived from the build's Git revision when not explicitly set.
+- Updated the help center and guided tour to explain the evidence states,
+  telemetry timestamps, delivery limits, and footer revision identifier.
+
 ### Node evidence timestamps
 
 - Renamed the node-evidence labels to distinguish RF evidence from the node's
