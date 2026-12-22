@@ -20,6 +20,9 @@ and rollback archives stay on the server and are not committed.
   a clock time.
 - Recently heard-by entries now show the full local date and time beneath their
   observation counts.
+- Node evidence now labels the latest RF evidence as incoming, outgoing, or both;
+  the direction badge includes a hover explanation and does not treat outgoing
+  transmission as proof that the destination received the packet.
 
 ### Observer delivery reliability
 

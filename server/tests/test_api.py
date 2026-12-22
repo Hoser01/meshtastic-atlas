@@ -138,6 +138,7 @@ def test_read_api_and_authenticated_ingestion(tmp_path) -> None:
         node_detail = client.get("/api/v1/nodes/100").json()
         assert node_detail["last_source"] == "RF_OBSERVED"
         assert node_detail["last_rf_seen"] == iso_time(OBSERVED_AT)
+        assert node_detail["last_rf_direction"] == "outgoing"
         assert node_detail["last_any_seen"] == iso_time(OBSERVED_AT)
         assert node_detail["recently_heard_by"][0]["observer_id"] == "LZG2"
         assert node_detail["recently_heard_by"][0]["latest_hops"] == 1

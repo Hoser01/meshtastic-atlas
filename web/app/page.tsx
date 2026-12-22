@@ -205,6 +205,7 @@ type NodeSummary = {
   is_unmessagable: number | null;
   last_any_seen?: string;
   last_rf_seen?: string | null;
+  last_rf_direction?: "incoming" | "outgoing" | "both" | null;
   recently_heard_by?: Array<{
     observer_id: string; observer_node_num: number | null; last_observed_at: string;
     observation_count: number; average_rssi: number | null; average_snr: number | null;
@@ -1963,7 +1964,7 @@ export default function Home() {
             <div className="node-title"><div className="node-avatar"><Antenna size={19} /></div><div><h2>{summaryLabel(selectedNode)}</h2><code>!{(selectedNode.node_num >>> 0).toString(16).padStart(8, "0")}</code></div></div>
             <div className="node-status"><span className="online-dot" /> LAST HEARD {relativeAge(selectedNode.last_heard)} AGO <span>·</span> {selectedNode.positioned ? "POSITIONED" : "NO POSITION"}</div>
             <div className="seen-grid">
-              <span><small>LAST RF EVIDENCE</small><strong>{selectedNode.last_rf_seen ? `${relativeAge(selectedNode.last_rf_seen)} AGO` : "NOT OBSERVED"}</strong>{selectedNode.last_rf_seen && <time>{absoluteTimestamp(selectedNode.last_rf_seen)}</time>}</span>
+              <span><small>LAST RF EVIDENCE</small><strong>{selectedNode.last_rf_seen ? `${relativeAge(selectedNode.last_rf_seen)} AGO` : "NOT OBSERVED"}</strong>{selectedNode.last_rf_seen && <time>{absoluteTimestamp(selectedNode.last_rf_seen)}</time>}{selectedNode.last_rf_direction && <em className={`rf-direction ${selectedNode.last_rf_direction}`} title={selectedNode.last_rf_direction === "incoming" ? "Incoming: this node was the packet destination." : selectedNode.last_rf_direction === "outgoing" ? "Outgoing: this node was the packet sender. This does not prove the destination received it." : "Both incoming and outgoing RF evidence share the latest timestamp."}>{selectedNode.last_rf_direction === "incoming" ? "↓" : selectedNode.last_rf_direction === "outgoing" ? "↑" : "↕"} {selectedNode.last_rf_direction.toUpperCase()}</em>}</span>
               <span><small>LAST NODE EVENT</small><strong>{relativeAge(selectedNode.last_any_seen ?? selectedNode.last_heard)} AGO</strong><time>{absoluteTimestamp(selectedNode.last_any_seen ?? selectedNode.last_heard)}</time></span>
             </div>
             <div className="metric-grid">

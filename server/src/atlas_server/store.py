@@ -1975,16 +1975,34 @@ class AtlasStore:
             return None
         started = time.monotonic()
         with self.read_connection() as connection:
-            last_rf = connection.execute(
+            last_rf_rows = connection.execute(
                 """
-                SELECT max(observed_at) FROM observations
+                SELECT observed_at,
+                       json_extract(raw_event, '$.from_node') AS from_node,
+                       json_extract(raw_event, '$.to_node') AS to_node
+                FROM observations
                 WHERE source='RF_OBSERVED'
                   AND coalesce(json_extract(raw_event, '$.repeat_observation'), 0)=0
                   AND (json_extract(raw_event, '$.from_node')=?
                     OR json_extract(raw_event, '$.to_node')=?)
+                ORDER BY observed_at DESC, rowid DESC
+                LIMIT 50
                 """,
                 (node_num, node_num),
-            ).fetchone()[0]
+            ).fetchall()
+            last_rf = last_rf_rows[0]["observed_at"] if last_rf_rows else None
+            last_rf_directions: set[str] = set()
+            for rf_row in last_rf_rows:
+                if rf_row["observed_at"] != last_rf:
+                    break
+                if rf_row["from_node"] == node_num:
+                    last_rf_directions.add("outgoing")
+                if rf_row["to_node"] == node_num:
+                    last_rf_directions.add("incoming")
+            last_rf_direction = (
+                "both" if len(last_rf_directions) > 1
+                else next(iter(last_rf_directions), None)
+            )
             heard_rows = connection.execute(
                 """
                 SELECT o.observer_id, o.observer_node_num,
@@ -2023,6 +2041,7 @@ class AtlasStore:
             **summary,
             "last_any_seen": summary["last_heard"],
             "last_rf_seen": last_rf,
+            "last_rf_direction": last_rf_direction,
             "recently_heard_by": heard,
         }
 
