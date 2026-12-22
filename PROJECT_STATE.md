@@ -1,5 +1,26 @@
 # ATLAS handoff
 
+2026-12-22 · Node Evidence card clarity deployment
+
+- Release — commit `7784fd2` was pushed to `origin/main` with the compact,
+  category-specific Node Evidence cards, updated help copy, and the guarded
+  web build validation record.
+- Deployment — the approved `/usr/local/sbin/atlas-deploy` wrapper was run
+  through `sudo -n` after its unprivileged `runuser` step correctly stopped the
+  first attempt before build/restart. The root run built the pushed revision,
+  preserved rollback archives, synced the web bundle, and restarted only
+  `atlas-web.service`.
+- Verification — the wrapper's immediate Cloudflare probe saw the known
+  transient HTTP 502 during restart. Independent verification afterward found
+  `atlas-web.service` active with PID `3876808`, local `/` HTTP 200, and public
+  `/`, `/messages`, and `/telemetry` HTTP 200. The installed bundle contains
+  `LAST UNIQUE RF TX`, `LAST ADDRESSED PACKET`, and `LATEST RF CAPTURE`.
+- Rollback — the deployment archives are
+  `/opt/atlas/rollback/atlas-web-before-20261222T165803Z.tar.gz` and
+  `/opt/atlas/rollback/atlas-web-before-20261222T165902Z.tar.gz`.
+- Safety — no API, collector, MQTT broker, radio, RF transmission, or
+  unrelated service was changed.
+
 2026-12-22 · Node Evidence card clarity refinement
 
 - Changed — the Node Evidence panel now calls the broad recency field `LAST
