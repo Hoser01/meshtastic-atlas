@@ -17,11 +17,18 @@
   lint/type checks still report pre-existing React effect/purity lint errors
   and existing Carto/telemetry TypeScript errors; no new error was reported in
   the changed evidence/help code, aside from existing warnings.
-- Safety — no live ports, brokers, collectors, radios, RF transmissions, or
-  production services were accessed or changed. No commit, push, or deployment
-  was performed in this turn.
-- Next — review the local UI/API diff, then explicitly authorize commit/push or
-  deployment separately if desired.
+- Deployment — commit `a72eb97` was pushed to `origin/main`. The guarded web
+  build loaded the protected Carto environment without printing its value. The
+  prior installed bundle was preserved at
+  `/opt/atlas/rollback/node-evidence-before-a72eb97-20261222T155411Z/`; only
+  `atlas-web.service` was restarted. The service is active with PID `3801620`,
+  local and public `/`, `/messages`, and `/telemetry` routes return HTTP 200,
+  and the public root contains revision `a72eb97`.
+- Safety — no collectors, MQTT brokers, radios, RF transmissions, or unrelated
+  services were changed. The first unprivileged restart was rejected by systemd
+  authentication; the authorized non-interactive sudo restart then succeeded.
+- Next — redeploy the state-recording revision, verify its public revision
+  marker and routes, then monitor the node evidence presentation.
 
 2026-12-20 · Carto key build guard and Unified Messaging help
 
