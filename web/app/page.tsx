@@ -1994,7 +1994,7 @@ export default function Home() {
             {Boolean(selectedNode.recently_heard_by?.length) && <div className="heard-by-section">
               <div className="node-activity-heading"><span>RECENTLY HEARD BY</span><strong>{selectedNode.recently_heard_by?.length}</strong></div>
               {selectedNode.recently_heard_by?.map((observer) => <div className="heard-by-row" key={`${observer.observer_id}:${observer.observer_node_num ?? ""}`}>
-                <span><strong>{observer.short_name && observer.long_name ? `[${observer.short_name}] ${observer.long_name}` : observer.long_name || observer.short_name || observer.observer_id}</strong><small>{observer.observation_count} direct RF observations · {relativeAge(observer.last_observed_at)} ago</small></span>
+                <span><strong>{observer.short_name && observer.long_name ? `[${observer.short_name}] ${observer.long_name}` : observer.long_name || observer.short_name || observer.observer_id}</strong><small>{observer.observation_count} direct RF observations · {relativeAge(observer.last_observed_at)} ago</small><time>{absoluteTimestamp(observer.last_observed_at)}</time></span>
                 <em>{observer.average_rssi ?? "—"} dBm<br />{observer.average_snr ?? "—"} dB<br />{observer.latest_hops ?? "—"} hops</em>
               </div>)}
             </div>}

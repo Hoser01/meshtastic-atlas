@@ -18,6 +18,8 @@ and rollback archives stay on the server and are not committed.
   values.
 - Packet activity entries now show the full local date and time instead of only
   a clock time.
+- Recently heard-by entries now show the full local date and time beneath their
+  observation counts.
 
 ### Observer delivery reliability
 
